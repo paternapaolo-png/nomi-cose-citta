@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 // Significati materiali verificati prevalgono su classificazioni incomplete del lessico.
 // Rotolo: carta, stoffa o pellicola avvolta; De Mauro, voce «rotolo», senso 1a.
 const physicalOverrides=new Set(['metro','centimetro','micrometro','rotolo','rotoli']);
-const meanings=JSON.parse(readFileSync(new URL('./data/oggetti-wordnet.json',import.meta.url),'utf8'));
+const meanings=JSON.parse(readFileSync(new URL('./oggetti-wordnet.json',import.meta.url),'utf8'));
 // Unità prive di un significato comune come oggetto. Non usare il suffisso
 // «-metro»: termometro e manometro sono strumenti, quindi Cose valide.
 // Metro, centimetro e micrometro possono indicare anche strumenti fisici.

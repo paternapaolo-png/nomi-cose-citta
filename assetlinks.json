@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "it.paolo.nomicosecitta",
+      "sha256_cert_fingerprints": [
+        "54:65:4E:E2:BD:44:F2:FD:D3:40:91:39:BB:26:F9:E2:BD:6A:BC:A4:55:BE:8F:CE:4D:0C:AE:0A:BA:FC:E2:51"
+      ]
+    }
+  }
+]

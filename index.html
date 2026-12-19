@@ -31,11 +31,12 @@ const store = {get(k){try{return localStorage.getItem('ncc.'+k)}catch{return nul
 const DEFAULT_SERVER = '';
 const difficultyLabels={easy:'Facile',medium:'Medio',hard:'Difficile'};
 let difficulty=store.get('difficulty')||'medium';if(!Object.hasOwn(difficultyLabels,difficulty))difficulty='medium';
+let pendingInvite=null;
 let state=null, socket=null, retry=null, retryCount=0, endpoint=store.get('server')||DEFAULT_SERVER, session=null, draft=['','','',''], draftRound='', offset=0, saveTimer=null, saved=true, intentional=false;
 try { session=JSON.parse(store.get('session')); } catch {}
 if(DEFAULT_SERVER.startsWith('wss://') && (endpoint.startsWith('ws://127.0.0.1:') || endpoint.startsWith('ws://localhost:'))){endpoint=DEFAULT_SERVER;store.set('server',endpoint);session=null;store.remove('session')}
 if (!endpoint && ['http:','https:'].includes(location.protocol) && location.hostname!=='appassets.androidplatform.net') endpoint=location.origin.replace(/^http/,'ws');
-const header = () => '<header><div class="brand">NOMI / COSE / CITTÀ<span class="version">ver. 0.12</span></div><div class="badge">'+(state?'STANZA '+esc(state.code):'MULTIPLAYER')+'</div></header>';
+const header = () => '<header><div class="brand">NOMI / COSE / CITTÀ<span class="version">ver. 0.13</span></div><div class="badge">'+(state?'STANZA '+esc(state.code):'MULTIPLAYER')+'</div></header>';
 function toast(message){$('toast').textContent=message; clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('toast').textContent='',4500)}
 function send(message){if(socket?.readyState!==WebSocket.OPEN){toast('Connessione assente. Attendi il ricollegamento.');return false}socket.send(JSON.stringify(message));return true}
 function serverURL(value){
@@ -67,6 +68,39 @@ function home(){
  document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>$(button.dataset.close).close());
  $('saveServer').onclick=()=>{try{endpoint=serverURL($('server').value);$('server').value=endpoint;store.set('server',endpoint);$('settingsDialog').close();toast('Connessione salvata.')}catch(e){toast(e.message)}};
 }
+
+function invitationURL(code){
+ const url=new URL(endpoint.replace(/^wss:/,'https:').replace(/^ws:/,'http:'));
+ url.pathname='/';url.search='';url.hash='';url.searchParams.set('stanza',code);return url.href;
+}
+function showInvitation(code,autoJoin=true){
+ pendingInvite=code;state=null;$('app').className='home';
+ $('app').innerHTML=header()+'<div class="eyebrow">SEI STATO INVITATO</div><h1>Entra nella<br><span>partita.</span></h1><p>Il link ha già selezionato la stanza: non devi scrivere il codice.</p><div class="card"><div class="sub">STANZA</div><div class="code">'+esc(code)+'</div><label for="inviteName">Come ti chiami?</label><input id="inviteName" maxlength="20" autocomplete="nickname" placeholder="Il tuo nome" value="'+esc(store.get('name')||'')+'"><p id="inviteError" role="alert"></p><button id="joinInvitation" class="full" style="margin-top:14px">Entra nella stanza →</button></div><button id="cancelInvitation" class="quiet full">Torna alla pagina iniziale</button>';
+ $('joinInvitation').onclick=joinInvitation;$('inviteName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();joinInvitation()}};
+ $('cancelInvitation').onclick=()=>{pendingInvite=null;exitRoom()};
+ if(autoJoin&&$('inviteName').value.trim())joinInvitation();
+}
+function joinInvitation(){
+ const name=$('inviteName')?.value.trim();if(!name){$('inviteError').textContent='Scrivi il tuo nome per entrare.';$('inviteName').focus();return;}
+ try{
+  endpoint=serverURL(DEFAULT_SERVER||location.origin.replace(/^http/,'ws'));store.set('server',endpoint);store.set('name',name);
+  session=null;store.remove('session');$('joinInvitation').disabled=true;$('joinInvitation').textContent='Collegamento alla stanza…';$('inviteError').textContent='';
+  connect({type:'join',name,code:pendingInvite});
+ }catch(error){$('inviteError').textContent=error.message}
+}
+window.receiveInvite=code=>{
+ code=String(code||'').toUpperCase();if(!/^[A-F0-9]{6}$/.test(code)){toast('Il link di invito non è valido.');return;}
+ if(state?.code===code){toast('Sei già in questa stanza.');return;}
+ const proceed=()=>{
+  const inviteServer=serverURL(DEFAULT_SERVER||location.origin.replace(/^http/,'ws'));
+  if(session?.code===code&&new URL(endpoint).origin===new URL(inviteServer).origin){pendingInvite=code;connect({type:'resume',...session});return;}
+  exitRoom();showInvitation(code);
+ };
+ if(!state){proceed();return;}
+ let dialog=$('switchRoomDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='switchRoomDialog';document.body.appendChild(dialog);}
+ dialog.innerHTML='<h2>Cambia stanza?</h2><p>Lascerai la partita attuale per entrare nella stanza '+esc(code)+'.</p><div class="dialog-actions"><button id="stayCurrentRoom" class="secondary">Resta qui</button><button id="switchToInvite">Entra</button></div>';
+ $('stayCurrentRoom').onclick=()=>dialog.close();$('switchToInvite').onclick=()=>{dialog.close();proceed()};dialog.showModal();
+};
 async function shareApp(){
  if(window.AndroidGame&&typeof AndroidGame.shareApp==='function'){AndroidGame.shareApp();return;}
  const publicUrl=DEFAULT_SERVER.startsWith('wss://')?DEFAULT_SERVER.replace(/^wss:/,'https:'):location.protocol==='https:'&&location.hostname!=='appassets.androidplatform.net'?location.origin+'/':null;
@@ -105,7 +139,7 @@ function connect(initial){
    if(!sameRound){draft=m.ownAnswers||['','','',''];draftRound=key}
    const wasPlaying=state?.phase==='playing'&&state.round===m.round;
    if(m.ownSkipped)draft=['','','',''];
-   state=m;offset=m.now-Date.now();$('connection').textContent='';
+   pendingInvite=null;state=m;offset=m.now-Date.now();$('connection').textContent='';
    if(wasPlaying&&m.phase==='playing'&&$('answers')){tick();}
    else render();
    if(sameRound&&m.phase==='playing'&&!m.ownFinished)flush();
@@ -114,7 +148,8 @@ function connect(initial){
   if(m.type==='left')exitRoom(false);
   if(m.type==='error'){
    toast(m.message);$('connection').textContent='';
-   if(resuming){session=null;store.remove('session');intentional=true;ws.close();home()}
+   if(resuming){session=null;store.remove('session');intentional=true;ws.close();if(pendingInvite)showInvitation(pendingInvite,false);else home()}
+   else if(pendingInvite&&$('inviteError')){$('inviteError').textContent=m.message;$('joinInvitation').disabled=false;$('joinInvitation').textContent='Riprova a entrare';}
   }
  };
  ws.onclose=()=>{
@@ -175,9 +210,10 @@ function render(){
  window.scrollTo(0,s.phase==='review'?scroll:0);
  for(const action of ['start','next','restart'])if($(action))$(action).onclick=()=>send({type:action});
  if($('invite'))$('invite').onclick=async()=>{
-  const text='Giochiamo a Nomi, Cose, Città e Animali!\nCodice stanza: '+s.code+'\nServer: '+endpoint+'\nApri l’app, inserisci il tuo nome e il codice. Usa lo stesso server.';
+  const url=invitationURL(s.code),text='Giochiamo a Nomi, Cose, Città e Animali!\nTocca il link per entrare nella mia stanza:\n'+url;
   if(window.AndroidGame){AndroidGame.share(text);return}
-  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Invito copiato.')}}catch{toast('Codice: '+s.code+' · Server: '+endpoint)}
+  try{if(navigator.share)await navigator.share({title:'Invito alla partita',text:'Tocca il link per entrare nella mia stanza.',url});else{await navigator.clipboard.writeText(text);toast('Link di invito copiato.')}}catch(error){if(error.name!=='AbortError')toast('Invito: '+url)}
+
  };
  if($('leave'))$('leave').onclick=window.requestExit;
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>send({type:'remove',id:b.dataset.remove}));
@@ -310,6 +346,9 @@ function showSimulation(){
 }
 setInterval(tick,250);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
 if(new URLSearchParams(location.search).get('anteprima')==='griglia'){showSimulation()}else{
- home();if(session&&endpoint){try{endpoint=serverURL(endpoint);connect({type:'resume',...session})}catch{session=null;store.remove('session')}}
+ home();
+ const invitation=window.AndroidGame&&typeof AndroidGame.getInviteCode==='function'?AndroidGame.getInviteCode():new URLSearchParams(location.search).get('stanza');
+ if(invitation)window.receiveInvite(invitation);
+ else if(session&&endpoint){try{endpoint=serverURL(endpoint);connect({type:'resume',...session})}catch{session=null;store.remove('session')}}
 }
 </script></body></html>

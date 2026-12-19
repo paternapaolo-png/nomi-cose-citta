@@ -33,6 +33,10 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
     }
     const server = http.createServer(async (req, res) => {
         res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.url === '/.well-known/assetlinks.json') {
+            try { const json = await readFile(new URL('./assetlinks.json',import.meta.url));res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=300'});res.end(json); }
+            catch { res.writeHead(404);res.end(); } return;
+        }
         if (req.url === '/health') { res.writeHead(200, {'Content-Type':'application/json'}); res.end('{"ok":true}'); return; }
         if (req.url !== '/' && !req.url?.startsWith('/?')) { res.writeHead(404); res.end(); return; }
         try { const html = await readFile(htmlPath); res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}); res.end(html); }

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data: https://upload.wikimedia.org https://thumb.wikimedia.org; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#111b1a"><title>Nomi Cose Città</title>
+<style>
+:root{color-scheme:dark;--bg:#111b1a;--panel:#1b2926;--ink:#f4f4e9;--muted:#a9b8ad;--lime:#d3fa74;--line:#35463c;--orange:#ffb38b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,sans-serif}main{max-width:560px;margin:auto;padding:24px 20px 36px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}.brand{font-size:12px;letter-spacing:2px;font-weight:800}.badge,.tag{font-size:11px;border:1px solid var(--line);border-radius:24px;padding:7px 10px;color:var(--lime);font-weight:700;letter-spacing:1px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--lime);font-weight:800;margin:20px 0 12px}h1{font-size:clamp(42px,11vw,62px);letter-spacing:-3px;line-height:1.04;margin:0 0 18px;font-weight:850}h1 span{color:var(--lime)}h2{font-size:26px;letter-spacing:-1px;margin:0 0 12px}h3{font-size:17px;margin:0 0 12px}p{color:var(--muted);line-height:1.55;margin:10px 0 20px}.tiles{display:flex;gap:8px;margin:22px 0 28px}.tile{display:grid;place-items:center;width:52px;height:58px;background:var(--lime);color:var(--bg);font-size:30px;font-weight:850;border-radius:12px;transform:rotate(-7deg)}.tile:nth-child(2){background:var(--orange);transform:rotate(5deg)}.tile:nth-child(3){background:#b4d9d4;transform:rotate(-3deg)}.tile:nth-child(4){background:#d6beff;transform:rotate(9deg)}.card{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:20px;margin:16px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:14px}input,select{display:block;width:100%;margin-top:7px;background:#111b1a;color:var(--ink);border:1px solid #46584b;border-radius:12px;padding:14px;font:inherit;outline:none;min-height:50px}input:focus,select:focus{border-color:var(--lime);box-shadow:0 0 0 2px #d3fa7420}input::placeholder{color:#829488}button{border:0;border-radius:13px;padding:16px 18px;background:var(--lime);color:#182516;font:750 15px system-ui;cursor:pointer;min-height:49px;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}.full{width:100%}.secondary{background:transparent;color:var(--ink);border:1px solid #53634f}.quiet{background:transparent;color:var(--muted);padding:10px 0;font-size:13px;min-height:40px}.small{padding:8px 12px;min-height:36px;font-size:12px}.danger{background:#ffb38b;color:#351c0f}.foot{font-size:12px;text-align:center;margin-top:22px;color:var(--muted)}details{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}summary{cursor:pointer;color:var(--muted);font-size:13px;padding:8px 0}details p{font-size:12px}.code{font:800 40px ui-monospace,monospace;letter-spacing:6px;color:var(--lime);margin:14px 0}.avatar{display:grid;place-items:center;flex:0 0 40px;height:40px;background:#32483b;color:var(--lime);border-radius:12px;font-weight:800}.person{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.person:last-child{border-bottom:0}.person .info{flex:1;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:12px;margin-top:3px}.score{font-weight:850;font-size:23px;color:var(--lime)}.letter{font-size:100px;font-weight:850;line-height:1;letter-spacing:-7px;color:var(--lime)}.timer{font:800 34px ui-monospace,monospace;letter-spacing:-2px}.timer.urgent{color:var(--orange)}.progress{height:5px;border-radius:5px;background:#35463c;overflow:hidden;margin-top:20px}.progress div{height:100%;background:var(--lime);transition:width 1s linear}#answers label{font-size:12px;letter-spacing:1px;text-transform:uppercase}#answers input{font-size:20px;letter-spacing:0;text-transform:none}.note{font-size:12px;line-height:1.5;color:var(--muted)}.notice{background:#34492b;color:var(--lime);padding:13px;border-radius:12px;font-size:13px;margin:12px 0}.answer-row{padding:12px 0;border-bottom:1px solid var(--line)}.answer-row:last-child{border:0}.answer-word{font-weight:700;overflow-wrap:anywhere}.pts{color:var(--lime);font-weight:800;white-space:nowrap}.unknown{color:var(--orange)}.invalid{color:#d39b8d}.review-category{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.winner{font-size:64px;margin:12px 0}.ranking .person:first-child .avatar{background:var(--lime);color:var(--bg)}#toast{position:fixed;bottom:22px;left:20px;right:20px;max-width:520px;margin:auto;background:#f4f4e9;color:#152219;border-radius:14px;padding:16px;box-shadow:0 8px 30px #0006;z-index:10;font-size:14px}#toast:empty{display:none}#connection{font-size:12px;color:var(--orange);text-align:center;min-height:0}#connection:not(:empty){padding:12px;background:#342b20;position:sticky;top:0;z-index:5}.rule{display:flex;justify-content:space-between;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line)}a{color:var(--lime)}
+.brand .version{display:block;font-size:9px;letter-spacing:.3px;font-weight:500;color:var(--muted);margin-top:3px}
+.home .computer-option{display:flex;align-items:center;align-self:end;gap:8px;border:1px solid #46584b;border-radius:12px;padding:8px;min-height:44px;color:var(--ink)}.home .computer-option input{appearance:auto;width:20px;height:20px;min-height:20px;padding:0;margin:0;flex:0 0 20px;accent-color:var(--lime)}.home .computer-option span{font-size:12px;line-height:1.25}
+.menu-levels{border:0;padding:14px 0 0;margin:0}.menu-levels[hidden]{display:none}.menu-levels legend{font-size:12px;color:var(--muted);padding:12px 0 0}.home .menu-levels label{display:flex;align-items:center;gap:12px;padding:12px 8px;margin:0;font-size:15px}.home .menu-levels input{width:20px;height:20px;min-height:20px;margin:0;padding:0;accent-color:var(--lime)}#computerMenu span{color:var(--muted);font-size:12px}
+[hidden]{display:none!important}.game{max-width:900px}.entry-board,.review-board{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);margin:18px 0}.entry-board table,.review-board table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:12px}.entry-board th,.entry-board td,.review-board th,.review-board td{padding:10px 4px;overflow-wrap:anywhere;vertical-align:top;border-bottom:1px solid var(--line);text-align:left}.entry-board thead th,.review-board thead th{font-size:10px;color:var(--muted)}.entry-board th:first-child{width:17%}.entry-board tbody th{padding-top:18px}.entry-board tr:last-child>*,.review-board tr:last-child>*{border-bottom:0}.entry-board [data-answer]{display:block;width:100%;min-width:0;height:86px;resize:none;padding:8px 4px;border:1px solid #53634f;border-radius:8px;background:var(--bg);color:var(--ink);font:15px system-ui;outline:none}.entry-board [data-answer]:focus{border-color:var(--lime)}.entry-board [data-answer]:disabled{opacity:.7}.review-board th:first-child{width:17%}.review-board th:last-child{width:9%}.review-board td small{display:block;color:var(--lime);font-size:10px;margin-top:5px}.review-board td .original{color:var(--muted);font-size:9px}.review-board .cell-status{display:block;font-size:9px;margin-top:5px;color:var(--muted)}.review-board .small{padding:5px 3px;min-height:30px;font-size:9px;margin-top:6px;max-width:100%}.review-board .round-total{color:var(--lime);font-size:17px;font-weight:800}.review-board .cpu-row{background:#d3fa740a}#finishNotice:empty{display:none}#finishNotice{margin:14px 0}#startTimer{margin:12px 0}.game .timer-help{font-size:12px;line-height:1.55}.game .privacy-note{font-size:12px;color:var(--muted);margin:12px 0}@media(max-width:370px){.review-board table{font-size:10px}.entry-board [data-answer]{font-size:13px}.review-board th,.review-board td{padding:10px 3px}}
+.name-heading{display:flex;align-items:center;gap:8px}.home .name-heading label{margin:0}.home .menu-toggle{background:transparent;color:var(--ink);width:34px;min-height:30px;padding:4px;font-size:22px;line-height:1}.home .name-field{margin:3px 0 10px}.demo{max-width:920px;padding:18px 14px}.demo header{margin-bottom:20px}.demo h1{font-size:32px;letter-spacing:-1.6px}.demo .eyebrow{font-size:10px}.demo .card{padding:14px}.demo-meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.demo-board{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}.demo table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:12px}.demo th,.demo td{padding:14px 4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere;vertical-align:middle}.demo thead th{font-size:10px;color:var(--muted);font-weight:600}.demo tbody th{font-size:12px}.demo th:first-child{width:18%}.demo th:last-child{width:9%;text-align:right}.demo td:last-child{text-align:right;font-size:17px;font-weight:800;color:var(--lime)}.demo tr:last-child>*{border-bottom:0}.demo td small{display:block;color:var(--lime);font-size:10px;margin-top:5px}.demo .cpu-row{background:#d3fa740a}.demo .demo-summary{font-size:13px;margin:16px 0}.demo .demo-summary strong{color:var(--lime)}.demo .demo-note{font-size:11px;line-height:1.55}.demo .letter{font-size:54px}.demo .timer{font-size:26px}@media(max-width:370px){.demo table{font-size:10px}.demo tbody th{font-size:10px}.demo th,.demo td{padding:12px 3px}.demo td:last-child{font-size:15px}}
+/* Schermata iniziale compatta: tutti i comandi restano visibili sul telefono. */
+main.home{padding:16px 18px;max-width:480px}.home header{margin-bottom:14px}.home .brand{font-size:10px;letter-spacing:1.3px}.home .badge{font-size:9px;padding:6px 9px}.home .eyebrow{font-size:10px;margin:6px 0 8px}.home h1{font-size:38px;letter-spacing:-1.9px;line-height:1.02;margin-bottom:8px}.home>p{font-size:13px;margin:0 0 16px}.home .tiles{display:none}.home label{font-size:12px;margin-bottom:10px}.home input,.home select{min-height:44px;padding:10px 12px;margin-top:5px;font-size:15px}.home .card{padding:14px;margin:12px 0;border-radius:17px}.home h3{font-size:15px;margin-bottom:10px}.home .grid{gap:10px 12px}.home .grid label{margin-bottom:0}.home #seatHint{font-size:11px;margin:10px 0!important}.home button{min-height:44px;padding:11px 14px;font-size:14px}.home .join-row{display:flex;align-items:flex-end;gap:10px}.home .join-row label{flex:1;min-width:0;margin:0}.home .join-row button{width:auto;white-space:nowrap;flex:0 0 auto}.home .join-row input{letter-spacing:2px!important}.home .home-tools{display:flex;justify-content:center;gap:24px;margin-top:10px}.home .home-tools button{font-size:12px;color:var(--muted);background:transparent;padding:8px;min-height:40px}.home .foot{font-size:11px;margin-top:6px}
+dialog{width:calc(100% - 32px);max-width:440px;max-height:85dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px}dialog::backdrop{background:#000a}dialog p{font-size:13px}dialog .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}dialog .dialog-head h2{font-size:22px;margin:0}dialog .close-dialog{font-size:22px;padding:4px 12px;min-height:40px}dialog .rule{gap:10px}dialog .rule strong{white-space:nowrap}
+@media(max-height:760px){main.home{padding:12px 16px}.home header{margin-bottom:10px}.home h1{font-size:32px}.home>p{margin-bottom:10px}.home .card{margin:10px 0;padding:12px}.home .home-tools{margin-top:4px}.home .foot{margin-top:0}}
+@media(max-height:660px){.home .eyebrow,.home>p,.home .foot{display:none}.home h1{font-size:28px}.home header{margin-bottom:10px}.home .card{margin:8px 0;padding:10px}.home h3{margin-bottom:8px}.home .grid{gap:8px}.home #seatHint{margin:6px 0!important}.home .home-tools{gap:20px}}
+@media(max-height:760px){.home .name-heading{height:26px}.home .menu-toggle{min-height:26px;height:26px}.home .name-field{min-height:40px;padding:8px 12px}.home .home-tools button{min-height:32px;padding:6px}}
+@media(max-height:660px){.home h1{font-size:26px}.home .card{padding:8px;margin:6px 0}.home .grid{gap:6px}.home input,.home select{min-height:40px;padding:8px 10px}.home .computer-option{min-height:40px}.home .computer-option input{min-height:20px}}
+.home .intro-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}.home .intro-row p{font-size:13px;margin:0;line-height:1.35}.home .intro-row .menu-toggle{flex:0 0 34px;margin:0}.home .name-label{margin-bottom:0}.dialog-actions{display:flex;gap:12px}.dialog-actions button{flex:1}@media(max-height:760px){.home .intro-row{margin-bottom:8px}}@media(max-height:660px){.home .intro-row{margin-bottom:6px}.home .intro-row p{font-size:11px}}
+.turn-options{border-color:var(--lime);color:var(--lime);margin:16px 0 0}.turn-action-list{display:grid;gap:12px}.turn-action-list button{text-align:left}.turn-action-list .danger{background:var(--orange)}#turnStateNotice:empty{display:none}#turnStateNotice{margin:12px 0}.entry-board.paused textarea{opacity:.45}#resumeTurn{margin-bottom:12px}
+.playing{max-width:620px;padding:14px}.playing header{margin-bottom:12px}.playing h2{font-size:21px;margin-bottom:8px}.playing .eyebrow{font-size:10px;margin:10px 0}.playing .turn-letter-card{padding:10px 14px;margin:10px 0}.playing .letter{font-size:54px;letter-spacing:-2px}.playing .timer{font-size:28px}.playing .timer-help{display:none}.playing .privacy-note{font-size:11px;margin:8px 0}.playing .entry-board{margin:10px 0}.playing .entry-board thead{display:none}.playing .entry-board tbody tr{display:grid;grid-template-columns:1fr}.playing .entry-board tbody th{display:flex;align-items:center;gap:8px;padding:7px 10px;width:auto;font-size:12px}.playing .entry-board tbody th .sub{margin:0}.playing .entry-board td{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px;padding:5px 8px}.playing .entry-board td:before{content:attr(data-category);font-size:11px;color:var(--muted)}.playing .entry-board [data-answer]{height:42px;min-height:42px;padding:9px 10px;font-size:16px;line-height:22px;overflow:hidden}.playing #saved{font-size:10px}.playing #finishNotice{font-size:12px;padding:9px;margin:8px 0;white-space:pre-line}.playing .turn-options{margin:8px 0 0}.playing #startTimer{margin:8px 0}.review-board th:first-child{width:19%}.review-board th:last-child{width:11%}.review-board .round-total{white-space:nowrap;overflow-wrap:normal;font-size:16px}.playing.typing .privacy-note{display:none}@media(max-height:600px){.playing{padding:7px 10px}.playing header,.playing h2,.playing .eyebrow,.playing #saved{display:none}.playing .turn-letter-card{margin:0 0 6px;padding:5px 10px}.playing .letter{font-size:32px}.playing .timer{font-size:24px}.playing .turn-letter-card .sub{font-size:10px}.playing .entry-board{margin:6px 0}.playing .entry-board tbody th{padding:4px 8px}.playing .entry-board td{padding:3px 6px}.playing .entry-board [data-answer]{height:34px;min-height:34px;padding:5px 8px}.playing #finishNotice{font-size:10px;padding:5px;margin:5px 0}.playing #startTimer{min-height:38px;padding:8px;margin:5px 0}}
+#answers [data-answer]{margin:0;font-size:16px;letter-spacing:0}#finishNotice{white-space:pre-line}.playing #startTimer{width:100%}.playing.typing .timer-help{display:none}
+.playing #finishNotice{max-height:86px;overflow-y:auto}@media(max-height:600px){.playing #finishNotice{max-height:44px}}
+#wordInfoDialog{width:min(340px,calc(100vw - 32px));max-height:85dvh;overflow:auto;border:1px solid var(--lime);border-radius:26px 26px 26px 7px;padding:22px;background:var(--panel);box-shadow:0 12px 60px #0009;cursor:pointer}#wordInfoDialog::backdrop{background:#0009}#wordInfoDialog h2{font-size:23px;padding-right:25px}#wordInfoDialog img{display:block;width:100%;height:180px;object-fit:contain;background:#fff;border-radius:12px;margin:12px 0}#wordInfoDialog p{font-size:14px;margin:10px 0}#wordInfoDialog .info-source{font-size:11px;color:var(--lime)}#wordInfoDialog .info-hint{font-size:11px;text-align:center;margin-bottom:0}#wordInfoDialog .bubble-close{float:right;min-height:28px;padding:0 5px;background:none;color:var(--muted);font-size:22px}
+</style></head><body><div id="connection" role="status" aria-live="polite"></div><main id="app"></main><div id="toast" role="alert"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return localStorage.getItem('ncc.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('ncc.'+k,v)}catch{}},remove(k){try{localStorage.removeItem('ncc.'+k)}catch{}}};
+const DEFAULT_SERVER = '';
+const difficultyLabels={easy:'Facile',medium:'Medio',hard:'Difficile'};
+let difficulty=store.get('difficulty')||'medium';if(!Object.hasOwn(difficultyLabels,difficulty))difficulty='medium';
+let state=null, socket=null, retry=null, retryCount=0, endpoint=store.get('server')||DEFAULT_SERVER, session=null, draft=['','','',''], draftRound='', offset=0, saveTimer=null, saved=true, intentional=false;
+try { session=JSON.parse(store.get('session')); } catch {}
+if(DEFAULT_SERVER.startsWith('wss://') && (endpoint.startsWith('ws://127.0.0.1:') || endpoint.startsWith('ws://localhost:'))){endpoint=DEFAULT_SERVER;store.set('server',endpoint);session=null;store.remove('session')}
+if (!endpoint && ['http:','https:'].includes(location.protocol) && location.hostname!=='appassets.androidplatform.net') endpoint=location.origin.replace(/^http/,'ws');
+const header = () => '<header><div class="brand">NOMI / COSE / CITTÀ<span class="version">ver. 0.12</span></div><div class="badge">'+(state?'STANZA '+esc(state.code):'MULTIPLAYER')+'</div></header>';
+function toast(message){$('toast').textContent=message; clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('toast').textContent='',4500)}
+function send(message){if(socket?.readyState!==WebSocket.OPEN){toast('Connessione assente. Attendi il ricollegamento.');return false}socket.send(JSON.stringify(message));return true}
+function serverURL(value){
+ let url;try{url=new URL(value.trim().replace(/^http/,'ws'))}catch{throw Error('Inserisci l’indirizzo del server, per esempio wss://gioco.tuodominio.it.')}
+ if(url.username||url.password||url.search||url.hash||url.pathname!=='/')throw Error('Usa solo l’indirizzo principale del server.');
+ if(url.protocol!=='wss:' && !(url.protocol==='ws:' && ['localhost','127.0.0.1'].includes(url.hostname)))throw Error('Il server online deve usare wss://.');
+ return url.href;
+}
+function home(){
+ state=null;
+ $('app').className='home';
+ $('app').innerHTML=header()+`<div class="eyebrow">UNA LETTERA. MILLE IDEE.</div><h1>Nomi, cose,<br>città e <span>animali.</span></h1><div class="intro-row"><p>Amici e computer, alla stessa partita.</p><button id="menu" class="menu-toggle" aria-label="Apri menu" aria-haspopup="dialog">☰</button></div>
+ <label for="name" class="name-label">Come ti chiami?</label><input id="name" class="name-field" maxlength="20" autocomplete="nickname" placeholder="Il tuo nome" value="${esc(store.get('name')||'')}">
+ <div class="card"><h3>Crea la tua partita</h3><div class="grid"><label>Giocatori umani<select id="seats">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===1?'selected':''}>${n===1?'1 (tu)':n}</option>`).join('')}</select></label><label class="computer-option"><input id="bots" type="checkbox" checked><span>Computer partecipante</span></label><label>Numero di turni<select id="rounds">${[1,3,5,7,10].map(n=>`<option ${n===5?'selected':''}>${n}</option>`).join('')}</select></label><label>Timer finale<select id="seconds">${[30,60,90,120].map(n=>`<option value="${n}" ${n===60?'selected':''}>${n} secondi</option>`).join('')}</select></label></div><div id="seatHint" class="note" style="margin-bottom:16px"></div><button id="create" class="full">Crea una stanza ↗</button></div>
+ <div class="card"><h3>Hai già un invito?</h3><div class="join-row"><label>Codice stanza<input id="code" maxlength="6" autocapitalize="characters" placeholder="Es. A3F9B2" style="text-transform:uppercase;letter-spacing:4px"></label><button id="join" class="secondary">Entra →</button></div></div>
+ <div class="home-tools"><button id="settings" type="button">Connessione</button><button id="rules" type="button">Regole e punti</button></div><div class="foot">Persone vere + computer · Una sola partita</div>
+ <dialog id="menuDialog" aria-labelledby="menuTitle"><div class="dialog-head"><h2 id="menuTitle">Menu</h2><button class="close-dialog secondary" data-close="menuDialog" aria-label="Chiudi menu">×</button></div><button id="computerMenu" class="full secondary row" aria-expanded="false" aria-controls="computerLevels">Computer<span id="difficultyLabel">${difficultyLabels[difficulty]} ›</span></button><fieldset id="computerLevels" class="menu-levels" hidden><legend>Preparazione e velocità di risposta</legend>${Object.entries(difficultyLabels).map(([value,label])=>`<label><input type="radio" name="difficulty" value="${value}" ${difficulty===value?'checked':''}>${label}</label>`).join('')}<p class="note">Facile: più lento, parole brevi e più vuoti. Medio: equilibrato. Difficile: più rapido, parole lunghe e risposte più frequenti.</p></fieldset><button id="shareAppMenu" class="full secondary" style="margin-top:12px">↗ Condividi app</button><button id="dictionariesMenu" class="full secondary" style="margin-top:12px">Dizionari e fonti ›</button></dialog>
+ <dialog id="settingsDialog" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">Connessione al server</h2><button class="close-dialog secondary" data-close="settingsDialog" aria-label="Chiudi connessione">×</button></div><label>Indirizzo server<input id="server" type="url" autocapitalize="none" spellcheck="false" placeholder="wss://il-tuo-server.it" value="${esc(endpoint)}"></label><p>Tu e i tuoi amici dovete usare lo stesso server. L’indirizzo viene salvato su questo dispositivo.</p><button id="saveServer" class="full">Salva connessione</button></dialog>
+ <dialog id="rulesDialog" aria-labelledby="rulesTitle"><div class="dialog-head"><h2 id="rulesTitle">Regole e punti</h2><button class="close-dialog secondary" data-close="rulesDialog" aria-label="Chiudi regole">×</button></div><p>Tutti ricevono la stessa lettera, senza ripetizioni nella partita, dall’alfabeto italiano: A B C D E F G H I L M N O P Q R S T U V Z. Durante il turno vedi solo la tua riga. Il primo che compila tutte le categorie preme Ho terminato: il suo nome viene annunciato e può avviare il timer finale scelto nella stanza. Il computer lo avvia automaticamente. Alla scadenza si apre la tabella completa e i campi vuoti valgono 0.</p><div class="rule"><span>Ogni lettera della parola valida</span><strong>1 punto</strong></div><div class="rule"><span>Iva · Milano · Croissant</span><strong>3 · 6 · 9 punti</strong></div><div class="rule"><span>Vuota o non valida</span><strong>0 punti</strong></div><p>Più lettere, più punti. Le risposte uguali mantengono il punteggio pieno. Spazi, apostrofi e trattini non contano. Le correzioni non aggiungono punti: si contano solo le lettere scritte. Una parola troncata è valida da almeno 2/3 in su, se riconoscibile: Mila diventa Milano ma vale 4 punti. Sono ammesse anche parole straniere nella categoria corretta: hotel, croissant, brioche.</p><p>Per Cose sono validi oggetti materiali che si possono toccare, inclusi alimenti e bevande. Sentimenti, idee, azioni e unità di misura non sono oggetti. Hunspell controlla l’ortografia e MultiWordNet aiuta a riconoscere i significati materiali. Le parole dubbie vengono confrontate online con Treccani, De Mauro, Wikizionario, Gabrielli–Hoepli e Sabatini Coletti; Wikipedia supporta le categorie. Se le fonti non sono accessibili o non concordano, la risposta resta da verificare insieme a chi guida la stanza. Le stanze sono temporanee e si perdono al riavvio del server.</p></dialog>`;
+ const hint=()=>{const human=Number($('seats').value),bots=$('bots').checked?1:0;$('seatHint').textContent=human+' '+(human===1?'persona (tu)':'persone, te compreso')+(bots?' + 1 computer ('+difficultyLabels[difficulty].toLowerCase()+').':'.');$('create').disabled=human+bots<2;$('create').textContent=human+bots<2?'Aggiungi un avversario':'Crea una stanza ↗'};
+ $('seats').onchange=hint; $('bots').onchange=hint;hint();
+ $('create').onclick=()=>enter('create');$('join').onclick=()=>enter('join');
+ $('settings').onclick=()=>$('settingsDialog').showModal();$('rules').onclick=()=>$('rulesDialog').showModal();
+ $('menu').onclick=()=>$('menuDialog').showModal();
+ $('shareAppMenu').onclick=()=>{$('menuDialog').close();shareApp()};
+ $('dictionariesMenu').onclick=()=>{$('menuDialog').close();openDictionaries()};
+ $('computerMenu').onclick=()=>{const open=$('computerLevels').hidden;$('computerLevels').hidden=!open;$('computerMenu').setAttribute('aria-expanded',String(open))};
+ document.querySelectorAll('input[name="difficulty"]').forEach(input=>input.onchange=()=>{difficulty=input.value;store.set('difficulty',difficulty);$('difficultyLabel').textContent=difficultyLabels[difficulty]+' ›';hint()});
+ document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>$(button.dataset.close).close());
+ $('saveServer').onclick=()=>{try{endpoint=serverURL($('server').value);$('server').value=endpoint;store.set('server',endpoint);$('settingsDialog').close();toast('Connessione salvata.')}catch(e){toast(e.message)}};
+}
+async function shareApp(){
+ if(window.AndroidGame&&typeof AndroidGame.shareApp==='function'){AndroidGame.shareApp();return;}
+ const publicUrl=DEFAULT_SERVER.startsWith('wss://')?DEFAULT_SERVER.replace(/^wss:/,'https:'):location.protocol==='https:'&&location.hostname!=='appassets.androidplatform.net'?location.origin+'/':null;
+ if(!publicUrl){toast('Nell’app Android questo pulsante condivide il file APK.');return;}
+ const data={title:'Nomi Cose Città',text:'Giochiamo a Nomi, Cose, Città e Animali!',url:publicUrl};
+ try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(publicUrl);toast('Collegamento all’app copiato.')}else toast('Collegamento all’app: '+publicUrl)}catch(error){if(error.name!=='AbortError')toast('Condivisione non disponibile. Riprova.')}
+}
+function enter(type){
+ try{
+  const name=$('name').value.trim();if(!name)throw Error('Scrivi prima il tuo nome.');
+  if(!$('server').value.trim()){$('settingsDialog').showModal();toast('Imposta il server della partita.');return;}
+  endpoint=serverURL($('server').value);store.set('server',endpoint);store.set('name',name);
+  const message={type,name};
+  if(type==='create'){message.humans=Number($('seats').value);message.bots=$('bots').checked?1:0;message.difficulty=difficulty;for(const key of ['rounds','seconds'])message[key]=Number($(key).value);}
+  else{message.code=$('code').value.trim().toUpperCase();if(!/^[A-F0-9]{6}$/.test(message.code))throw Error('Il codice deve avere 6 caratteri.');}
+  session=null;store.remove('session');connect(message);
+ }catch(e){toast(e.message)}
+}
+function connect(initial){
+ clearTimeout(retry);intentional=false;
+ let resuming=initial?.type==='resume'||(!initial&&!!session);
+ if(socket){socket.onclose=null;socket.close()}
+ $('connection').textContent='Connessione al server…';
+ const ws=socket=new WebSocket(endpoint);
+ const timeout=setTimeout(()=>{if(ws.readyState===WebSocket.CONNECTING)ws.close()},20000);
+ ws.onopen=()=>{clearTimeout(timeout);$('connection').textContent='';ws.send(JSON.stringify(initial||(session?{type:'resume',...session}:{})))};
+ ws.onmessage=e=>{
+  const m=JSON.parse(e.data);
+  if(m.type==='wordInfo')renderWordInfo(m.requestId,m.info);
+  if(m.type==='session'){session={code:m.code,token:m.token};store.set('session',JSON.stringify(session))}
+  if(m.type==='state'){
+   retryCount=0;
+   resuming=false;
+   const key=m.code+':'+m.round;
+   const sameRound=draftRound===key;
+   if(!sameRound){draft=m.ownAnswers||['','','',''];draftRound=key}
+   const wasPlaying=state?.phase==='playing'&&state.round===m.round;
+   if(m.ownSkipped)draft=['','','',''];
+   state=m;offset=m.now-Date.now();$('connection').textContent='';
+   if(wasPlaying&&m.phase==='playing'&&$('answers')){tick();}
+   else render();
+   if(sameRound&&m.phase==='playing'&&!m.ownFinished)flush();
+  }
+  if(m.type==='saved'){saved=true;if($('saved'))$('saved').textContent='Risposte salvate'}
+  if(m.type==='left')exitRoom(false);
+  if(m.type==='error'){
+   toast(m.message);$('connection').textContent='';
+   if(resuming){session=null;store.remove('session');intentional=true;ws.close();home()}
+  }
+ };
+ ws.onclose=()=>{
+  clearTimeout(timeout);
+  if(intentional||socket!==ws)return;
+  if((session||initial)&&retryCount++<15){$('connection').textContent='Connessione al server in corso. Attendi…';retry=setTimeout(()=>connect(session?undefined:initial),Math.min(15000,1000*2**Math.min(retryCount,4)))}
+  else{$('connection').textContent='Server non raggiungibile. Controlla la rete e l’indirizzo.';if(state){$('app').innerHTML+='<button id="reconnect" class="full secondary">Ricollegati</button>';$('reconnect').onclick=()=>{retryCount=0;connect()}}}
+ };
+ ws.onerror=()=>{};
+}
+function renderOwnRow(s){
+ const me=s.players.find(p=>p.id===s.me);
+ return `<div class="eyebrow">TURNO ${s.round} DI ${s.config.rounds} · 1 PUNTO PER LETTERA SCRITTA</div><h2>Le tue risposte, soltanto tue.</h2><div class="card row turn-letter-card"><div><div class="sub">LETTERA DEL TURNO</div><div class="letter">${esc(s.letter)}</div></div><div style="text-align:right"><div id="timerLabel" class="sub">TIMER PRONTO</div><div id="timer" class="timer">--:--</div></div></div><div id="answers" class="entry-board"><table aria-label="Le tue risposte private"><thead><tr><th scope="col">Giocatore</th>${s.categories.map(cat=>`<th scope="col">${esc(cat)}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Tu<div class="sub">${esc(me?.name)}</div></th>${s.categories.map((cat,c)=>`<td data-category="${esc(cat)}"><input type="text" aria-label="${esc(cat)}" data-answer="${c}" enterkeyhint="${c===3?'done':'next'}" maxlength="50" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${s.letter}…" value="${esc(draft[c])}"></td>`).join('')}</tr></tbody></table></div><div id="saved" class="note" aria-live="polite">Risposte salvate automaticamente</div><div id="finishNotice" class="notice" role="status" aria-live="polite"></div><button id="stop" class="full" style="margin-top:16px">Ho terminato</button><button id="startTimer" class="full danger" hidden>Avvia il timer</button><p class="timer-help">Il primo che completa tutte le categorie si annuncia e avvia il conto alla rovescia di ${s.config.seconds} secondi. Se termina il computer, lo avvia automaticamente.</p><div class="privacy-note">Le risposte degli altri appariranno soltanto allo scadere del timer.</div><div id="turnStateNotice" class="notice" role="status" aria-live="polite"></div><button id="resumeTurn" class="full" hidden>Riprendi il mio turno</button><button id="turnOptions" class="full secondary turn-options">⏸ Gestisci turno</button><dialog id="turnActionsDialog" aria-labelledby="turnActionsTitle"><div class="dialog-head"><h2 id="turnActionsTitle">Gestisci il turno</h2><button class="close-dialog secondary" data-close="turnActionsDialog" aria-label="Chiudi opzioni turno">×</button></div><div class="turn-action-list"><button id="pauseTurn">⏸ Pausa il mio turno</button><button id="skipTurn" class="secondary">↷ Salta turno · 0 punti</button><button id="leaveFromTurn" class="danger">↗ Esci dalla stanza</button></div><p class="note">La pausa riguarda solo te. Il timer comune continua e gli altri possono giocare.</p></dialog><dialog id="skipConfirmDialog" aria-labelledby="skipTitle"><h2 id="skipTitle">Salti questo turno?</h2><p>Le tue risposte saranno cancellate e il turno varrà 0 punti. Potrai giocare al prossimo turno.</p><div class="dialog-actions"><button class="secondary" data-close="skipConfirmDialog">Annulla</button><button id="confirmSkip">Salta turno</button></div></dialog>`;
+}
+function updateRoundStatus(){
+ const s=state;if(!['playing','revealing'].includes(s?.phase)||!$('timer'))return;
+ const running=!!s.deadline,remaining=s.phase==='revealing'?0:running?Math.max(0,s.deadline-Date.now()-offset):s.config.seconds*1000;
+ const seconds=Math.ceil(remaining/1000),expired=s.phase==='revealing'||running&&remaining===0;
+ $('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+ $('timer').classList.toggle('urgent',running&&seconds<=10);$('timerLabel').textContent=running?'TEMPO RIMASTO':'TIMER PRONTO';
+ const completions=s.completions||[];$('finishNotice').textContent=completions.map((p,i)=>completionText(p,i,completions)).join('\n');
+ if(s.phase==='revealing')$('finishNotice').textContent+='\nTempo scaduto · risultati tra '+Math.max(0,Math.ceil((s.revealAt-Date.now()-offset)/1000))+' secondi';
+ $('startTimer').hidden=expired||s.ownFinished||s.ownPaused||s.ownSkipped||!draft.every(a=>a.trim().length>=2);$('startTimer').textContent=running?'Ho terminato · invia':'Avvia timer · '+s.config.seconds+' secondi';
+ $('stop').hidden=true;
+ document.querySelectorAll('[data-answer]').forEach(input=>{input.disabled=expired||s.ownFinished||s.ownPaused||s.ownSkipped;if(s.ownSkipped)input.value=''});
+ $('answers').classList.toggle('paused',s.ownPaused);
+ $('turnStateNotice').textContent=s.ownSkipped?'Hai saltato il turno: 0 punti. Rientrerai al prossimo turno.':s.ownPaused?'Il tuo turno è in pausa. Il timer comune continua.':'';
+ $('resumeTurn').hidden=!s.ownPaused||expired;
+ $('pauseTurn').textContent=s.ownPaused?'▶ Riprendi il mio turno':'⏸ Pausa il mio turno';$('pauseTurn').disabled=expired||s.ownFinished||s.ownSkipped;
+ $('skipTurn').disabled=expired||s.ownSkipped;
+ playRoundSounds(s,seconds,expired);
+ if(running&&remaining<=400&&!saved&&!s.ownFinished&&!s.ownPaused&&!s.ownSkipped)flush();
+}
+function completionText(p,i,list){
+ const elapsed=p.elapsedMs??Math.max(0,p.at-list[0].at);
+ return p.name+' ha terminato'+(i?' · dopo '+(Math.round(elapsed/100)/10).toLocaleString('it-IT')+' secondi':' · primo');
+}
+function renderReviewGrid(s,isHost){
+ return `<div class="eyebrow">TURNO ${s.round} DI ${s.config.rounds} · LETTERA ${s.letter}</div><h1>Tutte le <span>risposte.</span></h1><p>Tempo scaduto. Ora potete confrontare la tabella.</p>${s.completions?.length?`<div class="notice" style="white-space:pre-line">${s.completions.map((p,i)=>esc(completionText(p,i,s.completions))).join('\n')}</div>`:''}<div class="review-board"><table aria-label="Risposte di tutti i partecipanti"><thead><tr>${['Giocatore',...s.categories,'Pt'].map(cat=>`<th scope="col">${esc(cat)}</th>`).join('')}</tr></thead><tbody>${s.players.map(p=>`<tr class="${p.bot?'cpu-row':''}"><th scope="row">${esc(p.name)}${p.id===s.me?'<div class="sub">Tu</div>':''}</th>${s.categories.map((cat,c)=>{const v=p.verdicts[c];return `<td><strong>${esc(v.word||'—')}</strong><small>${v.accepted?'Valida · ':''}${p.points[c]} pt</small>${v.corrected?`<small class="original">Scritto: «${esc(p.answers[c])}»</small><span class="cell-status">${v.accepted?'Corretta · valida':'Correzione rifiutata'}</span>`:''}${v.reason?`<span class="cell-status">${esc(v.reason)}</span>`:''}${v.status==='incomplete'?'<span class="cell-status">Incompleta: meno di 2/3</span>':v.status==='unknown'?(v.checking?'<span class="cell-status">Verifica online…</span>':'<span class="cell-status">Da verificare</span>'):''}${v.accepted?`<button class="small secondary" data-word-info="${p.id}" data-category="${c}">Dettagli</button>`:isHost&&v.status==='unknown'&&!v.checking?`<button class="small secondary" data-verdict="${p.id}" data-category="${c}">Verifica</button>`:''}</td>`}).join('')}<td class="round-total">${p.points.reduce((sum,n)=>sum+n,0)}</td></tr>`).join('')}</tbody></table></div><p class="note">Le correzioni sono visibili sotto la parola riconosciuta. Una risposta vuota vale 0. Le parole troncate sono accettate da 2/3 in su, se riconoscibili; i punti contano soltanto le lettere scritte.</p>${isHost?`<button id="next" class="full" ${s.verifying?'disabled':''}>${s.verifying?'Verifiche online in corso · '+s.verifying:'Conferma punti'} ${s.round===s.config.rounds?'e vedi la classifica':'e prossimo turno'} →</button>`:'<p class="note">In attesa della conferma di chi guida la stanza…</p>'}`;
+}
+function person(p,rank){return `<div class="person"><div class="avatar">${rank||esc(p.name.slice(0,1).toUpperCase())}</div><div class="info"><strong>${esc(p.name)}</strong>${p.id===state.me?' <span class="sub">(tu)</span>':''}<div class="sub">${p.bot?'Giocatore computer':p.online?'Online':'Disconnesso'}${p.id===state.host?' · Guida la stanza':''}</div></div>${state.phase==='lobby'?(state.me===state.host&&!p.online&&!p.bot?`<button class="small secondary" data-remove="${esc(p.id)}">Libera posto</button>`:''):`<div class="score">${p.score}</div>`}</div>`}
+function render(){
+ const s=state,isHost=s.host===s.me;
+ $('app').className='game'+(['playing','revealing'].includes(s.phase)?' playing':'');
+ let content='';
+ if(s.phase==='lobby'){
+  const ready=s.players.length===s.config.seats&&s.players.every(p=>p.online);
+  content=`<div class="eyebrow">IL TAVOLO È QUASI PRONTO</div><h1>Ci siete <span>tutti?</span></h1><p>Condividi il codice e aspetta i tuoi amici.</p><div class="card"><div class="row"><span class="sub">CODICE STANZA</span><span class="tag">${s.players.length} / ${s.config.seats}</span></div><div class="code">${esc(s.code)}</div><button id="invite" class="full secondary">Condividi invito ↗</button></div><div class="card">${s.players.filter(p=>!p.bot).concat(s.players.filter(p=>p.bot)).map(p=>person(p)).join('')}${Array.from({length:s.config.seats-s.players.length},()=>'<div class="person"><div class="avatar">+</div><div class="sub">In attesa di un amico…</div></div>').join('')}</div><p class="note">${s.config.rounds} turni · ${s.config.seconds} secondi · Nomi, cose, città, animali</p>${isHost?`<button id="start" class="full" ${ready?'':'disabled'}>${ready?'Inizia la partita →':'In attesa dei giocatori'}</button>`:'<div class="notice">La partita inizia quando chi guida la stanza dà il via.</div>'}`;
+ }else if(s.phase==='playing'||s.phase==='revealing'){
+  content=renderOwnRow(s);
+ }else if(s.phase==='review'){
+  content=renderReviewGrid(s,isHost);
+ }else if(s.phase==='finished'){
+  const sorted=[...s.players].sort((a,b)=>b.score-a.score);const winners=sorted.filter(p=>p.score===sorted[0].score);
+  content=`<div class="eyebrow">PARTITA COMPLETATA</div><div class="winner" aria-hidden="true">✦</div><h1>${winners.length>1?'Vittoria <span>condivisa.</span>':'Abbiamo un <span>vincitore.</span>'}</h1><p>${esc(winners.map(p=>p.name).join(' e '))} · ${sorted[0].score} punti</p><div class="card ranking">${sorted.map(p=>person(p,sorted.findIndex(q=>q.score===p.score)+1)).join('')}</div>${isHost?'<button id="restart" class="full">Rivincita →</button>':'<p class="note">Chi guida la stanza può avviare una rivincita.</p>'}`;
+ }
+ const scroll=window.scrollY;$('app').innerHTML=header()+content+(['playing','revealing'].includes(s.phase)?'':'<button id="leave" class="quiet full" style="margin-top:18px">Esci dalla stanza</button>');
+ window.scrollTo(0,s.phase==='review'?scroll:0);
+ for(const action of ['start','next','restart'])if($(action))$(action).onclick=()=>send({type:action});
+ if($('invite'))$('invite').onclick=async()=>{
+  const text='Giochiamo a Nomi, Cose, Città e Animali!\nCodice stanza: '+s.code+'\nServer: '+endpoint+'\nApri l’app, inserisci il tuo nome e il codice. Usa lo stesso server.';
+  if(window.AndroidGame){AndroidGame.share(text);return}
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Invito copiato.')}}catch{toast('Codice: '+s.code+' · Server: '+endpoint)}
+ };
+ if($('leave'))$('leave').onclick=window.requestExit;
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>send({type:'remove',id:b.dataset.remove}));
+ document.querySelectorAll('[data-word-info]').forEach(b=>b.onclick=()=>openWordInfo(b.dataset.wordInfo,Number(b.dataset.category)));
+ document.querySelectorAll('[data-verdict]').forEach(b=>b.onclick=()=>openWordReview(b.dataset.verdict,Number(b.dataset.category)));
+ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+ if($('answers')){
+  document.querySelectorAll('[data-answer]').forEach(input=>input.oninput=()=>{draft[Number(input.dataset.answer)]=input.value;saved=false;$('saved').textContent='Salvataggio…';clearTimeout(saveTimer);saveTimer=setTimeout(flush,250)});
+  $('stop').hidden=true;$('startTimer').onclick=()=>{flush();document.activeElement?.blur();if(window.AndroidGame)AndroidGame.hideKeyboard();send({type:'complete'})};tick();
+  $('turnOptions').onclick=()=>$('turnActionsDialog').showModal();
+  $('pauseTurn').onclick=()=>{flush();send({type:'pauseTurn',paused:!state.ownPaused});$('turnActionsDialog').close()};
+  $('resumeTurn').onclick=()=>send({type:'pauseTurn',paused:false});
+  $('skipTurn').onclick=()=>{$('turnActionsDialog').close();$('skipConfirmDialog').showModal()};
+  $('confirmSkip').onclick=()=>{clearTimeout(saveTimer);send({type:'skipTurn'});$('skipConfirmDialog').close()};
+  $('leaveFromTurn').onclick=()=>{$('turnActionsDialog').close();window.requestExit()};
+  document.querySelectorAll('[data-answer]').forEach((input,index)=>{
+   input.addEventListener('focus',()=>{$('app').classList.add('typing')});
+   input.addEventListener('blur',()=>setTimeout(()=>{if(!document.activeElement?.matches('[data-answer]'))$('app').classList.remove('typing')},0));
+   input.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.keyCode===13){event.preventDefault();flush();const next=document.querySelector('[data-answer="'+(index+1)+'"]');if(next){next.focus();next.scrollIntoView({block:'nearest',behavior:'smooth'})}else{input.blur();if(window.AndroidGame)AndroidGame.hideKeyboard();$('app').classList.remove('typing');updateRoundStatus();$('startTimer').scrollIntoView({block:'nearest',behavior:'smooth'})}}
+   });
+  });
+ }
+}
+let soundContext=null,lastAudioRound='',lastTickSecond=null,gongPlayed=false;
+function prepareSound(){try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;soundContext||=new Audio();if(soundContext.state==='suspended')soundContext.resume().catch(()=>{})}catch{}}
+document.addEventListener('pointerdown',prepareSound,{passive:true});document.addEventListener('keydown',prepareSound);
+function tickSound(second){
+ if(!soundContext||soundContext.state!=='running')return;
+ const now=soundContext.currentTime,osc=soundContext.createOscillator(),gain=soundContext.createGain();
+ osc.type='triangle';osc.frequency.setValueAtTime(second%2?1050:760,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.18,now+.004);gain.gain.exponentialRampToValueAtTime(.0001,now+.065);osc.connect(gain);gain.connect(soundContext.destination);osc.start(now);osc.stop(now+.08);
+ window.dispatchEvent(new CustomEvent('ncc-audio',{detail:{kind:'tick',second}}));
+}
+function gongSound(){
+ if(!soundContext||soundContext.state!=='running')return;
+ const now=soundContext.currentTime;
+ [174,263,361,491,723].forEach((frequency,index)=>{const osc=soundContext.createOscillator(),gain=soundContext.createGain();osc.type='sine';osc.frequency.setValueAtTime(frequency,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.19/(index+1),now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+1.85);osc.connect(gain);gain.connect(soundContext.destination);osc.start(now);osc.stop(now+1.95)});
+ window.dispatchEvent(new CustomEvent('ncc-audio',{detail:{kind:'gong'}}));
+}
+function playRoundSounds(s,seconds,expired){
+ const key=s.code+':'+s.round;if(key!==lastAudioRound){lastAudioRound=key;lastTickSecond=null;gongPlayed=false}
+ if(s.deadline&&!expired&&seconds>0&&seconds<=5&&lastTickSecond!==seconds){lastTickSecond=seconds;tickSound(seconds)}
+ if(expired&&!gongPlayed){gongPlayed=true;gongSound();document.activeElement?.blur();$('app').classList.remove('typing')}
+}
+function flush(){clearTimeout(saveTimer);if(state?.phase==='playing'&&!state.ownFinished&&!state.ownPaused&&!state.ownSkipped&&socket?.readyState===WebSocket.OPEN){saved=false;send({type:'answers',answers:draft})}}
+function tick(){updateRoundStatus()}
+function exitRoom(notifyServer=true){
+ intentional=true;clearTimeout(retry);clearTimeout(saveTimer);
+ const ws=socket;socket=null;
+ if(ws){ws.onmessage=null;ws.onclose=null;ws.onerror=null;try{if(notifyServer&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'leave'}));ws.close()}catch{}}
+ session=null;store.remove('session');draft=['','','',''];draftRound='';saved=true;retryCount=0;
+ $('connection').textContent='';home();window.scrollTo(0,0);
+}
+
+const dictionaryHosts=['it.wikipedia.org','commons.wikimedia.org','it.wiktionary.org','www.treccani.it','dizionario.internazionale.it','dizionari.repubblica.it','dizionari.corriere.it'];
+function externalLinks(container){
+ container.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.stopPropagation();if(window.AndroidGame){e.preventDefault();AndroidGame.openLink(a.href)}});
+}
+function sourceEvidence(sources){
+ return (sources||[]).map(source=>{let url;try{const u=new URL(source.url);if(u.protocol==='https:'&&dictionaryHosts.includes(u.hostname))url=u.href}catch{}
+ return url?'<p style="font-size:12px;margin:6px 0"><a class="info-source" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(source.name)+'</a> · '+(source.confirms?'categoria confermata':source.available?'voce trovata, categoria non confermata':'voce non disponibile')+'</p>':'';
+ }).join('');
+}
+function openDictionaries(){
+ let dialog=$('dictionariesDialog');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='dictionariesDialog';dialog.setAttribute('aria-labelledby','dictionariesTitle');
+  const sources=[['Treccani','https://www.treccani.it/vocabolario/'],['De Mauro','https://dizionario.internazionale.it/'],['Wikizionario','https://it.wiktionary.org/'],['Gabrielli–Hoepli','https://dizionari.repubblica.it/'],['Sabatini Coletti','https://dizionari.corriere.it/']];
+  dialog.innerHTML='<div class="dialog-head"><h2 id="dictionariesTitle">Dizionari e fonti</h2><button class="close-dialog secondary" aria-label="Chiudi dizionari">×</button></div><p><strong>2 lessici locali</strong><br>Hunspell: ortografia italiana.<br>MultiWordNet: significati e oggetti materiali.</p><p><strong>5 dizionari online</strong><br>Confronto delle parole dubbie, quando le voci sono accessibili.</p>'+sources.map(([name,url])=>'<p style="margin:8px 0"><a target="_blank" rel="noopener noreferrer" href="'+url+'" style="color:var(--lime)">'+name+'</a></p>').join('')+'<p>Due dizionari devono confermare la categoria. Una fonte assente non rende una parola sbagliata: i casi incerti restano da verificare.</p><p>Wikipedia fornisce un riscontro aggiuntivo e le schede illustrate.</p>';
+  document.body.appendChild(dialog);dialog.querySelector('button').onclick=()=>dialog.close();externalLinks(dialog);
+ }
+ dialog.showModal();
+}
+let infoRequest = 0;
+function openWordInfo(id,category){
+ const player=state?.players.find(p=>p.id===id);if(!player)return;
+ let dialog=$('wordInfoDialog');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='wordInfoDialog';dialog.setAttribute('aria-labelledby','wordInfoTitle');
+  document.body.appendChild(dialog);dialog.onclick=()=>dialog.close();
+ }
+ dialog.dataset.request=String(++infoRequest);
+ dialog.innerHTML='<button class="bubble-close" aria-label="Chiudi fumetto">×</button><h2 id="wordInfoTitle">'+esc(player.verdicts[category].word)+'</h2><div id="wordInfoBody" role="status"><p>Caricamento della scheda…</p></div><div id="wordInfoEvidence">'+sourceEvidence(player.verdicts[category].sources)+'</div><p class="info-hint">Tocca il fumetto per chiuderlo</p>';
+ externalLinks(dialog);
+ dialog.showModal();send({type:'wordInfo',id,category,requestId:dialog.dataset.request});
+}
+function renderWordInfo(requestId,info){
+ const dialog=$('wordInfoDialog');if(!dialog?.open||dialog.dataset.request!==requestId)return;
+ const body=$('wordInfoBody');
+ if(!info?.available){body.innerHTML='<p>Scheda e immagine non disponibili per questa parola.</p>';return;}
+ const allowed=(url,hosts)=>{try{const u=new URL(url);return u.protocol==='https:'&&hosts.includes(u.hostname)?u.href:null}catch{return null}};
+ const image=allowed(info.image,['upload.wikimedia.org','thumb.wikimedia.org']);
+ const source=allowed(info.source,['it.wikipedia.org']);const imageSource=allowed(info.imageSource,['commons.wikimedia.org']);
+ body.innerHTML=(image?'<img alt="'+esc(info.title)+'" src="'+esc(image)+'">':'')+'<p>'+esc(info.description)+'</p>'+(source?'<a class="info-source" target="_blank" rel="noopener noreferrer" href="'+esc(source)+'">Fonte: Wikipedia · CC BY-SA</a>':'')+(imageSource?'<br><a class="info-source" target="_blank" rel="noopener noreferrer" href="'+esc(imageSource)+'">Foto: autore e licenza su Wikimedia Commons</a>':'');
+ body.querySelector('img')?.addEventListener('error',e=>{e.target.hidden=true});
+ body.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.stopPropagation();if(window.AndroidGame){e.preventDefault();AndroidGame.openLink(a.href)}});
+}
+function openWordReview(id,category){
+ const player=state?.players.find(p=>p.id===id);if(!player||state.phase!=='review')return;
+ let dialog=$('wordReviewDialog');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='wordReviewDialog';dialog.setAttribute('aria-labelledby','wordReviewTitle');
+  dialog.innerHTML='<h2 id="wordReviewTitle">Verifica risposta</h2><p id="wordReviewText"></p><p id="wordReviewStatus"></p><div id="wordReviewEvidence"></div><div class="dialog-actions"><button id="wordAccept">Accetta</button><button id="wordReject" class="secondary">Rifiuta</button></div><button id="wordReviewClose" class="quiet full">Chiudi</button>';
+  document.body.appendChild(dialog);$('wordReviewClose').onclick=()=>dialog.close();
+ }
+ const verdict=player.verdicts[category];$('wordReviewEvidence').innerHTML=sourceEvidence(verdict.sources);externalLinks(dialog);$('wordReviewText').textContent=player.name+' · '+state.categories[category]+': '+verdict.word;
+ $('wordReviewStatus').textContent='Stato attuale: '+(verdict.accepted?'valida':'da verificare')+'. '+(verdict.corrected?'Correzione da: '+player.answers[category]:verdict.accepted?'Nessuna correzione applicata.':'Scritto: '+(player.answers[category]||'—'));
+ $('wordAccept').onclick=()=>{dialog.close();send({type:'verdict',id,category,accepted:true})};
+ $('wordReject').onclick=()=>{dialog.close();send({type:'verdict',id,category,accepted:false})};dialog.showModal();
+}
+window.requestExit=()=>{
+ const opened=document.querySelector('dialog[open]');if(opened){opened.close();return;}
+ if(!state){if(window.AndroidGame)AndroidGame.close();return;}
+ let dialog=$('exitDialog');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='exitDialog';dialog.setAttribute('aria-labelledby','exitTitle');
+  dialog.innerHTML='<h2 id="exitTitle">Esci dalla stanza?</h2><p>Tornerai alla schermata iniziale.</p><div class="dialog-actions"><button id="stayInRoom" class="secondary">Resta</button><button id="confirmLeave">Esci</button></div>';
+  document.body.appendChild(dialog);
+  $('stayInRoom').onclick=()=>dialog.close();$('confirmLeave').onclick=()=>{dialog.close();exitRoom()};
+ }
+ if(dialog.open){dialog.close();return;}dialog.showModal();
+};
+function showSimulation(){
+ const demoLetter=new URLSearchParams(location.search).get('lettera')==='L'?'L':'M';
+ const rows=demoLetter==='L'?[{name:'Paolo',words:['Luigini','Libro','Lima','Lupo'],corrected:{0:'Luigino'}},{name:'Giulia',words:['Lucia','Lampada','Lucca','Lepre']},{name:'Luca',words:['Lorenzo','Lavagna','Londra','Lucertola']},{name:'Sara',words:['Laura','Lima','Lecce','Lince']},{name:'Ada · CPU',bot:true,words:['Luigino','Laptop','Livorno','Leone']}]:[{name:'Paolo',words:['Marco','Matita','Mila','Mucca'],corrected:{2:'Milano'}},{name:'Giulia',words:['Martina','Martello','Modena','Marmotta']},{name:'Luca',words:['Matteo','Mestolo','Madrid','Maiale']},{name:'Sara',words:['Maria','Molla','Matera','Medusa']},{name:'Ada · CPU',bot:true,words:['Marco','Mouse','Milano','Mucca']}];
+ const points=word=>(word.match(/[A-Za-z]/g)||[]).length;
+ state=null;$('app').className='demo';
+ $('app').innerHTML=header()+`<div class="eyebrow">PARTITA SIMULATA · TURNO 1 DI 5</div><h1>Cinque giocatori.<br>Una sola <span>lettera.</span></h1><div class="demo-meta"><span class="tag">4 PERSONE</span><span class="tag">1 COMPUTER</span></div><div class="card row"><div class="row"><div class="letter">${demoLetter}</div><div class="sub">LETTERA<br>DEL TURNO</div></div><div style="text-align:right"><div class="timer">00:00</div><div class="sub">Turno concluso</div></div></div><div class="demo-board"><table aria-label="Griglia simulata con quattro persone e un computer"><thead><tr>${['Giocatore','Nomi','Cose','Città','Animali','Pt'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(p=>`<tr class="${p.bot?'cpu-row':''}"><th scope="row">${esc(p.name)}</th>${p.words.map((w,c)=>`<td>${esc(p.corrected?.[c]||w)}<small>${points(w)} pt</small>${p.corrected?.[c]?`<small style="color:var(--muted)">da «${esc(w)}»<br>Corretta · valida</small>`:''}</td>`).join('')}<td>${p.words.reduce((sum,w)=>sum+points(w),0)}</td></tr>`).join('')}</tbody></table></div><div class="demo-summary"><strong>${demoLetter==='L'?'Luca':'Giulia'} è in testa: 29 punti.</strong><br>Ogni lettera vale 1 punto.</div><p class="demo-note">Esempio a turno concluso: durante la partita ognuno vede soltanto le proprie risposte. «Mila» viene interpretata come «Milano»: 4 punti, per le lettere scritte.</p><button id="backToGame" class="full secondary">Torna al gioco</button>`;
+ $('backToGame').onclick=()=>location.assign(location.pathname);
+}
+setInterval(tick,250);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
+if(new URLSearchParams(location.search).get('anteprima')==='griglia'){showSimulation()}else{
+ home();if(session&&endpoint){try{endpoint=serverURL(endpoint);connect({type:'resume',...session})}catch{session=null;store.remove('session')}}
+}
+</script></body></html>

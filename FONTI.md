@@ -1,0 +1,14 @@
+# Fonti del dizionario
+
+- Vocabolario e regole ortografiche: `dictionary-it` 2.0.0, Italian Writing Aids, distribuito da https://github.com/wooorm/dictionaries/tree/main/dictionaries/it . La licenza originale GPL-3.0 è inclusa nel pacchetto npm. Motore Hunspell WebAssembly: `hunspell-asm` 4.0.2, https://github.com/kwonoj/hunspell-asm . Le dipendenze sono bloccate in package-lock.json.
+- Nomi italiani: estrazione dei soli elenchi first_names_male e first_names_female di Faker, https://github.com/joke2k/faker/blob/master/faker/providers/person/it_IT/__init__.py . Attribuzione e licenza in LICENSE-faker.txt; originale conservato in nomi-faker-source.py.
+- Comuni italiani: nomi estratti dal dataset RP92/comuni-italiani, https://github.com/RP92/comuni-italiani . Fonte originaria e attribuzioni ISTAT nel relativo LICENSE-comuni.txt. Il file completo acquisito è comuni-source.json. È una copia del dataset alla data di acquisizione, non una garanzia di aggiornamento automatico futuro.
+- Animali: elenco tematico di nomi comuni predisposto per il gioco, aggiunto al vocabolario italiano generale. Non costituisce un catalogo completo di tutte le specie animali esistenti o estinte.
+
+Il vocabolario ortografico riconosce le parole e le flessioni: non è, da solo, un classificatore semantico universale. Le categorie richiedono gli elenchi dedicati e, nei casi non coperti o ambigui, la revisione dei partecipanti.
+
+## Significati e oggetti materiali (0.10)
+MultiWordNet italiano da Open Multilingual WordNet: https://github.com/omwn/omw-data/tree/main/wns/ita (CC BY 3.0, licenza inclusa). Gerarchie Princeton WordNet 3.0 dal corpus NLTK: https://github.com/nltk/nltk_data/blob/gh-pages/packages/corpora/wordnet.zip (licenza inclusa). Il file oggetti-wordnet.json deriva da 41.597 lemmi: 9.549 hanno almeno un significato nei discendenti artifact 00021939, natural_object 00019128, substance 00019613, food 00021265 o plant 00017222. Non è un classificatore universale: le ambiguità e le parole non riconosciute richiedono riscontri o revisione.
+Norberto e varianti confermati da https://it.wikipedia.org/wiki/Norberto e https://de.langenscheidt.com/italienisch-deutsch/norberto . Nottola confermata da https://www.treccani.it/vocabolario/nottola/ e https://dizionario.internazionale.it/parola/nottola .
+## Fonti online
+Treccani, De Mauro, Wikizionario, Gabrielli-Hoepli/Repubblica e Sabatini Coletti/Corriere sono consultati sulle sole parole dubbie. Si conservano in cache temporanea solo esiti e URL, senza ripubblicare definizioni editoriali. Servono due riscontri di categoria; una voce assente non equivale a parola errata. Wikipedia è un supporto ulteriore. Olivetti è un link alla sola homepage per consultazione manuale, secondo le condizioni https://www.dizionario-italiano.it/dizionario-italiano-condizioni.php ; non viene usato automaticamente.

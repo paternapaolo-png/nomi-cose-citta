@@ -1,0 +1,1 @@
+{"name":"nomi-cose-citta","private":true,"version":"0.1.0","type":"module","scripts":{"start":"node server.mjs","test":"node --test test.mjs"},"dependencies":{"dictionary-it":"2.0.0","hunspell-asm":"4.0.2","ws":"8.18.3"}}

@@ -33,6 +33,14 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
     }
     const server = http.createServer(async (req, res) => {
         res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.url === '/updates/latest.json' || req.url === '/updates/app.apk') {
+            const apk = req.url.endsWith('.apk');
+            try {
+                const file=await readFile(new URL(apk?'./app.apk':'./latest.json',import.meta.url));
+                res.writeHead(200,{'Content-Type':apk?'application/vnd.android.package-archive':'application/json','Content-Length':file.length,'Cache-Control':'no-store',...(apk?{'Content-Disposition':'attachment; filename="Nomi-Cose-Citta.apk"'}:{})});
+                res.end(file);
+            } catch { res.writeHead(404);res.end(); } return;
+        }
         if (req.url === '/.well-known/assetlinks.json') {
             try { const json = await readFile(new URL('./assetlinks.json',import.meta.url));res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'public, max-age=300'});res.end(json); }
             catch { res.writeHead(404);res.end(); } return;

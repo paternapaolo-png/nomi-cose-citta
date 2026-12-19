@@ -21,7 +21,7 @@ export const dictionary = {
  O: [['Olivia','Oscar','Omar','Ornella'],['Orologio','Ombrello','Occhiali','Otre'],['Oslo','Oristano','Orvieto','Ostuni'],['Orso','Oca','Ornitorinco','Orca']],
  P: [['Paolo','Paola','Pietro','Patrizia'],['Penna','Pettine','Piatto','Pallone'],['Palermo','Parigi','Pisa','Parma'],['Panda','Pecora','Pinguino','Pavone']],
  Q: [['Quinto','Quirino','Quintino','Quinzio'],['Quaderno','Quadro','Quadrante','Quotidiano'],['Quito','Quarto','Quarrata','Quimper'],['Quaglia','Quokka','Quetzal','Quoll']],
- R: [['Roberto','Rosa','Riccardo','Rita'],['Righello','Radio','Racchetta','Ruota'],['Roma','Rimini','Ravenna','Rieti'],['Rana','Riccio','Rinoceronte','Rondine']],
+ R: [['Roberto','Rosa','Riccardo','Rita'],['Righello','Radio','Racchetta','Ruota','Rotolo'],['Roma','Rimini','Ravenna','Rieti'],['Rana','Riccio','Rinoceronte','Rondine']],
  S: [['Sara','Simone','Silvia','Stefano'],['Sedia','Scarpa','Specchio','Sapone','Smartphone','Skateboard','Sandwich','Scanner'],['Siena','Savona','Salerno','Sassari'],['Serpente','Scoiattolo','Squalo','Scimmia']],
  T: [['Tommaso','Teresa','Tiziano','Tania'],['Tavolo','Tazza','Tappeto','Telefono','Tablet','Toast','T-shirt'],['Torino','Trento','Trieste','Taranto'],['Tigre','Topo','Tartaruga','Tonno']],
  U: [['Ugo','Ursula','Umberto','Ubaldo'],['Uncino','Uniforme','Ukulele','Urna'],['Udine','Urbino','Utrecht','Uppsala'],['Upupa','Uistitì','Urial','Urocione']],

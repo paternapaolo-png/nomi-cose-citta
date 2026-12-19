@@ -12,3 +12,7 @@ MultiWordNet italiano da Open Multilingual WordNet: https://github.com/omwn/omw-
 Norberto e varianti confermati da https://it.wikipedia.org/wiki/Norberto e https://de.langenscheidt.com/italienisch-deutsch/norberto . Nottola confermata da https://www.treccani.it/vocabolario/nottola/ e https://dizionario.internazionale.it/parola/nottola .
 ## Fonti online
 Treccani, De Mauro, Wikizionario, Gabrielli-Hoepli/Repubblica e Sabatini Coletti/Corriere sono consultati sulle sole parole dubbie. Si conservano in cache temporanea solo esiti e URL, senza ripubblicare definizioni editoriali. Servono due riscontri di categoria; una voce assente non equivale a parola errata. Wikipedia è un supporto ulteriore. Olivetti è un link alla sola homepage per consultazione manuale, secondo le condizioni https://www.dizionario-italiano.it/dizionario-italiano-condizioni.php ; non viene usato automaticamente.
+
+## Correzioni dei significati materiali
+
+Rotolo e rotoli sono ammessi in Cose: il significato di carta, stoffa o pellicola avvolta è materiale. La classificazione negativa di MultiWordNet viene corretta per questa accezione. Fonti: [De Mauro, rotolo](https://dizionario.internazionale.it/parola/rotolo), [Gabrielli–Hoepli, rotolo](https://dizionari.repubblica.it/Italiano/R/rotolo.html). Rotolo mantiene la grafia inserita e vale 6 punti.

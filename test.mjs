@@ -72,6 +72,15 @@ test('caffettiera è automaticamente valida nel risultato del turno e vale undic
  b.send({type:'skipTurn'});const review=await a.wait(phase('review')),me=review.players.find(p=>p.id===review.me);
  assert.equal(me.verdicts[1].word,'Caffettiera');assert.equal(me.verdicts[1].accepted,true);assert.equal(me.verdicts[1].status,'known');assert.equal(me.points[1],11);
 });
+
+test('Rotolo è un oggetto materiale: risposta invariata e sei punti nel risultato',async t=>{
+ assert.deepEqual(interpret('R',1,'Rotolo'),{word:'Rotolo',corrected:false});
+ assert.equal(interpret('R',1,'Rotoli')?.word,'Rotoli');
+ const{a,b,game,session}=await joinTwo(t,{roundMs:500},{bots:0,rounds:1});game.rooms.get(session.code).used=alphabet.filter(l=>l!=='R');
+ a.send({type:'start'});await a.wait(phase('playing'));a.send({type:'answers',answers:['Roberto','Rotolo','Roma','Ratto']});await a.wait(m=>m.type==='saved');a.send({type:'complete'});
+ b.send({type:'skipTurn'});const review=await a.wait(phase('review')),me=review.players.find(p=>p.id===review.me);
+ assert.equal(me.answers[1],'Rotolo');assert.equal(me.verdicts[1].word,'Rotolo');assert.equal(me.verdicts[1].accepted,true);assert.equal(me.verdicts[1].status,'known');assert.equal(me.points[1],6);
+});
 test('CPU termina prima, Paolo dopo: entrambi annunciati e timer interrotto immediatamente',async t=>{
  const{client}=await setup(t,{roundMs:30000,botDelayMs:5,timerStartDelayMs:5,revealDelayMs:50});const a=await client();create(a,{humans:1,bots:1,rounds:1,difficulty:'hard'});await a.wait(phase('lobby'));a.send({type:'start'});
  const first=await a.wait(m=>phase('playing')(m)&&m.deadline>0);assert.ok(first.completions[0].bot);a.send({type:'answers',answers:wordsFor(first.letter)});await a.wait(m=>m.type==='saved');const sent=Date.now();a.send({type:'complete'});

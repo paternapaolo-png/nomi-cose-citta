@@ -37,7 +37,7 @@ let state=null, socket=null, retry=null, retryCount=0, endpoint=store.get('serve
 try { session=JSON.parse(store.get('session')); } catch {}
 if(DEFAULT_SERVER.startsWith('wss://') && (endpoint.startsWith('ws://127.0.0.1:') || endpoint.startsWith('ws://localhost:'))){endpoint=DEFAULT_SERVER;store.set('server',endpoint);session=null;store.remove('session')}
 if (!endpoint && ['http:','https:'].includes(location.protocol) && location.hostname!=='appassets.androidplatform.net') endpoint=location.origin.replace(/^http/,'ws');
-const header = () => '<header><div class="brand">NOMI / COSE / CITTÀ<span class="version">ver. 0.15</span></div><div class="badge">'+(state?'STANZA '+esc(state.code):'MULTIPLAYER')+'</div></header>';
+const header = () => '<header><div class="brand">NOMI / COSE / CITTÀ<span class="version">ver. 0.16</span></div><div class="badge">'+(state?'STANZA '+esc(state.code):'MULTIPLAYER')+'</div></header>';
 function toast(message){$('toast').textContent=message; clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('toast').textContent='',4500)}
 function send(message){if(socket?.readyState!==WebSocket.OPEN){toast('Connessione assente. Attendi il ricollegamento.');return false}socket.send(JSON.stringify(message));return true}
 function serverURL(value){
@@ -73,7 +73,7 @@ function home(){
 }
 
 
-function installedAppVersion(){return window.AndroidGame&&typeof AndroidGame.getVersion==='function'?AndroidGame.getVersion():'0.15';}
+function installedAppVersion(){return window.AndroidGame&&typeof AndroidGame.getVersion==='function'?AndroidGame.getVersion():'0.16';}
 function updateDialog(){
  let dialog=$('appUpdateDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='appUpdateDialog';dialog.setAttribute('aria-labelledby','appUpdateTitle');document.body.appendChild(dialog);}return dialog;
 }

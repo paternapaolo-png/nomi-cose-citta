@@ -1,4 +1,4 @@
-import {categoryExtras,italianCorrect,italianSuggestions,italianPrefixes,dictionaryInfo} from './italian.mjs';
+import {categoryExtras,geographicCities,italianCorrect,italianSuggestions,italianPrefixes,dictionaryInfo} from './italian.mjs';
 export {dictionaryInfo};
 import {objectRejection,tangibleObject} from './object-rules.mjs';
 export {objectRejection};
@@ -28,11 +28,17 @@ export const dictionary = {
  V: [['Valentina','Vincenzo','Viola','Vittorio','Veronica'],['Vaso','Valigia','Ventaglio','Vite','Vela'],['Venezia','Verona','Varese','Vicenza'],['Volpe','Vespa','Vipera','Vombato','Velociraptor']],
  Z: [['Zoe','Zeno','Zaira','Zaccaria'],['Zaino','Zappa','Zerbino','Zanzariera'],['Zurigo','Zagabria','Zagarolo','Zocca'],['Zebra','Zanzara','Zibetto','Zebù']]
 };
-export const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+export const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘ʼʻ]/g,"'").replace(/[‐‑–—]/g,'-').trim().toUpperCase().replace(/\s+/g,' ');
+const added=Object.fromEntries(alphabet.map(letter=>[letter,dictionary[letter].map(list=>new Set(list.map(normalize)))]));
 for(let category=0;category<4;category++)for(const word of categoryExtras[category]){
  const letter=normalize(word).charAt(0);if(!dictionary[letter])continue;
- if(!dictionary[letter][category].some(w=>normalize(w)===normalize(word)))dictionary[letter][category].push(word);
+ const key=normalize(word);if(!added[letter][category].has(key)){dictionary[letter][category].push(word);added[letter][category].add(key);}
 }
+// Mantieni stabili le correzioni già riconoscibili; il catalogo mondiale amplia
+// prima di tutto le corrispondenze esatte senza moltiplicare correzioni ambigue.
+const preferredCities=Object.fromEntries(alphabet.map(letter=>[letter,dictionary[letter][2].slice()]));
+export const legacyCities=preferredCities;
+for(const word of geographicCities){const letter=normalize(word)[0];if(!dictionary[letter])continue;const key=normalize(word);if(!added[letter][2].has(key)){dictionary[letter][2].push(word);added[letter][2].add(key);}}
 export const letterPoints = value => (normalize(value).match(/[A-Z]/g) || []).length;
 export function known(letter, category, word) { return (dictionary[letter]?.[category] || []).some(w => normalize(w) === normalize(word)); }
 
@@ -41,20 +47,24 @@ export function known(letter, category, word) { return (dictionary[letter]?.[cat
 export function interpret(letter, category, value) {
  const original = normalize(value);
  if (!original || (category===1 && objectRejection(original))) return null;
+ if(category===2&&['MILA','MILAN'].includes(original))return {word:'Milano',corrected:true,completion:true};
  const words = (dictionary[letter]?.[category] || []).filter(w=>category!==1 || !objectRejection(w));
  const exact = words.find(w => normalize(w) === original);
  if (exact) return {word:exact, corrected:false};
  if(category===0 && original==='LUIGINI')return {word:'Luigino',corrected:true};
  if(category===2 && original==='MILA')return {word:'Milano',corrected:true,completion:true};
- if(category===1 && tangibleObject(original) && italianCorrect(original.toLocaleLowerCase('it-IT')) && !otherCategory(letter,category,original))return {word:title(original),corrected:false,source:'hunspell'};
- const prefixes=words.filter(w=>normalize(w).startsWith(original));
+ // Un nome geografico omonimo non cancella un significato materiale italiano:
+ // Metro può essere sia una città sia lo strumento per misurare.
+ if(category===1 && tangibleObject(original) && italianCorrect(original.toLocaleLowerCase('it-IT')))return {word:title(original),corrected:false,source:'hunspell'};
+ const correctionWords=category===2?preferredCities[letter]||[]:words;
+ const prefixes=correctionWords.filter(w=>normalize(w).startsWith(original));
  if(original.length>=2 && prefixes.length){
   if(prefixes.length===1 && letterPoints(original)*3>=letterPoints(prefixes[0])*2)return {word:prefixes[0],corrected:true,completion:true};
   return null;
  }
  if (original.length < 3 || !/^[A-Z '\-]+$/.test(original)) return null;
  const compact = original.replace(/[ '\-]/g,'');
- const candidates = words.filter(word => {
+ const candidates = correctionWords.filter(word => {
   const target = normalize(word).replace(/[ '\-]/g,'');
   const missing = target.length-compact.length;
   if (missing > 0 && missing <= 2 && (missing === 1 || compact.length >= 4) && missing / target.length <= 1/3) {
@@ -81,7 +91,7 @@ function distance(a,b){
  return rows[a.length][b.length];
 }
 function interpretItalianObject(letter,original){
- const valid=w=>tangibleObject(w)&&normalize(w).startsWith(letter)&&!otherCategory(letter,1,normalize(w))&&italianCorrect(w.toLocaleLowerCase('it-IT'));
+ const valid=w=>tangibleObject(w)&&normalize(w).startsWith(letter)&&italianCorrect(w.toLocaleLowerCase('it-IT'));
  const prefixes=[...new Map(italianPrefixes(original).filter(w=>normalize(w).startsWith(original)&&letterPoints(original)*3>=letterPoints(w)*2&&valid(w)).map(w=>[normalize(w),w])).values()];
  if(prefixes.length===1)return {word:title(prefixes[0]),corrected:true,completion:true,source:'hunspell'};
  if(original.length<4)return null;

@@ -1,6 +1,8 @@
 import italianDictionary from 'dictionary-it';
 import {loadModule} from 'hunspell-asm';
 import {readFileSync} from 'node:fs';
+import {geographicCities,geographyInfo} from './geography.mjs';
+export {geographicCities};
 
 const factory=await loadModule();
 const aff=factory.mountBuffer(italianDictionary.aff,'italiano.aff');
@@ -23,4 +25,4 @@ export function italianCorrect(word){
 }
 export function italianSuggestions(word){return engine.suggest(String(word).trim()).slice(0,16)}
 export function italianPrefixes(word){return roots.get(normalize(word).slice(0,2))||[]}
-export const dictionaryInfo={name:'Hunspell italiano',baseEntries:Number(italianDictionary.dic.toString('utf8').split('\n')[0]),version:'dictionary-it 2.0.0',names:categoryExtras[0].length,cities:categoryExtras[2].length,animals:categoryExtras[3].length};
+export const dictionaryInfo={name:'Hunspell italiano',baseEntries:Number(italianDictionary.dic.toString('utf8').split('\n')[0]),version:'dictionary-it 2.0.0',names:categoryExtras[0].length,cities:new Set([...categoryExtras[2],...geographicCities].map(normalize)).size,animals:categoryExtras[3].length,geography:geographyInfo};

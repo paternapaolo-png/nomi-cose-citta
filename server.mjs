@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomBytes, randomInt } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
 import { categories, dictionary, normalize, interpret, incompletePrefix, alphabet, letterPoints,dictionaryInfo,objectRejection } from './dictionary.mjs';
+import {cityEvidence} from './geography.mjs';
+import {verifyContestedWord} from './deep-verification.mjs';
 
 const htmlPath = fileURLToPath(new URL('./index.html', import.meta.url));
 const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
@@ -18,7 +20,7 @@ const botLevels = {
 const fail = message => { throw new Error(message); };
 const secret = () => randomBytes(24).toString('hex');
 
-export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500, revealDelayMs = 2000, verifyOnline = verifyWordOnline } = {}) {
+export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500, revealDelayMs = 2000, verifyOnline = verifyWordOnline, verifyDeep = verifyContestedWord } = {}) {
     const rooms = new Map();
     const usedBotNames=new Set();let botNameCounter=0;
     function newBotName(){
@@ -55,15 +57,25 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
     const humans = room => room.players.filter(p => !p.bot);
     const online = room => humans(room).filter(p => p.ws?.readyState === WebSocket.OPEN);
     const host = (room, player) => { if (room.host !== player.id) fail('Solo chi guida la stanza può farlo.'); };
+    function updateChallenges(room){
+        if(room.phase!=='review')return;
+        const voters=humans(room).filter(p=>!p.departed);
+        for(const player of room.players)for(const verdict of player.verdicts||[]){
+            const challenge=verdict.challenge;if(!challenge)continue;
+            challenge.pendingVotes=voters.filter(p=>!Object.hasOwn(challenge.votes,p.id)).length;
+            verdict.accepted=!verdict.checking&&challenge.allowPoints&&challenge.recommendation!==false&&voters.length>0&&challenge.pendingVotes===0&&voters.every(p=>challenge.votes[p.id]===true);
+            challenge.status=verdict.checking?'researching':challenge.pendingVotes?'voting':verdict.accepted?'accepted':'rejected';
+        }
+    }
     const snapshot = (room, me) => ({
         type: 'state', code: room.code, me: me.id, host: room.host, phase: room.phase,
-        config: room.config, dictionaryInfo:{...dictionaryInfo,online:onlineDictionaries}, verifying:room.verifying||0, round: room.round, letter: room.letter, deadline: room.deadline,
+        config: room.config, dictionaryInfo:{...dictionaryInfo,online:onlineDictionaries}, verifying:room.verifying||0, pendingChallenges:room.players.flatMap(p=>p.verdicts||[]).filter(v=>v.challenge&&(v.checking||v.challenge.pendingVotes)).length, round: room.round, letter: room.letter, deadline: room.deadline,
         now: Date.now(), finisher:room.finisher || null, completions:room.completions||[], revealAt:room.revealAt||0, categories,
         ownAnswers: me.answers, ownFinished:!!me.finished, ownPaused:!!me.paused, ownSkipped:!!me.skipped,
         players: room.players.map(p => ({id:p.id, name:p.name, bot:p.bot, online:p.bot || p.ws?.readyState === WebSocket.OPEN, score:p.score,
-            ...(room.phase === 'review' || room.phase === 'finished' ? {answers:p.answers, verdicts:p.verdicts, points:p.points,skipped:!!p.skipped} : {})}))
+            ...(room.phase === 'review' || room.phase === 'finished' ? {answers:p.answers, verdicts:p.verdicts, points:p.points,skipped:!!p.skipped,departed:!!p.departed} : {})}))
     });
-    function broadcast(room) { room.updated = Date.now(); humans(room).forEach(p => send(p.ws, snapshot(room, p))); }
+    function broadcast(room) { updateChallenges(room);if(room.phase==='review')calculate(room);room.updated = Date.now(); humans(room).forEach(p => send(p.ws, snapshot(room, p))); }
     function cancelTimers(room) { for (const t of room.timers) clearTimeout(t); room.timers = []; }
     function schedule(room, fn, delay) { const t = setTimeout(fn, delay); t.unref(); room.timers.push(t); }
     function calculate(room) {
@@ -81,7 +93,7 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
             const match = interpret(room.letter, c, word);
             const incomplete = !match && incompletePrefix(room.letter,c,word);
             const eligible = !reason && (!!match || (word.startsWith(room.letter) && word.length >= 2 && /^[A-Z '\-]+$/.test(word)));
-            return { reason, eligible, accepted: !!match, status: reason?'wrong-category':incomplete?'incomplete':!eligible ? 'invalid' : match ? 'known' : 'unknown', word:match?.word || p.answers[c], corrected:!!match?.corrected, completion:!!match?.completion,source:match?.source||'category' };
+            return { reason, eligible, accepted: !!match, status: reason?'wrong-category':incomplete?'incomplete':!eligible ? 'invalid' : match ? 'known' : 'unknown', word:match?.word || p.answers[c], corrected:!!match?.corrected, completion:!!match?.completion,source:match?.source||'category',...(c===2&&match?{sources:cityEvidence(match.word)}:{}) };
         });
         const checks=[];room.verifying=0;
         if(verifyOnline)for(const player of room.players)player.verdicts.forEach((verdict,category)=>{
@@ -266,18 +278,55 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
                     if (room.phase!=='playing' || room.deadline || room.finisher?.id!==p.id) fail('Solo il primo giocatore che ha terminato può avviare il timer.');
                     startCountdown(room); return;
                 }
+                if(m.type==='contest'){
+                    if(room.phase!=='review')fail('Puoi contestare prima della conferma finale dei punti.');
+                    const target=room.players.find(q=>q.id===m.id);
+                    if(!target||!integer(m.category,0,3)||typeof m.reason!=='string'||m.reason.length>250)fail('Contestazione non valida.');
+                    const verdict=target.verdicts[m.category];
+                    if(!target.answers[m.category]?.trim())fail('Una risposta vuota vale già zero.');
+                    if(verdict.checking)fail('Attendi la ricerca in corso.');
+                    const previous=verdict.challenge,requests={...(previous?.requests||{})};
+                    if((requests[p.id]||0)>=2)fail('Hai già richiesto due ricerche per questa risposta. Puoi consultare le fonti e votare.');
+                    requests[p.id]=(requests[p.id]||0)+1;
+                    const challenge={requests,by:p.name,reason:cleanName(m.reason)||'Categoria o parola da approfondire',votes:{},allowPoints:previous?previous.allowPoints:verdict.eligible&&verdict.status!=='incomplete',recommendation:null,status:'researching'};
+                    // I motivi non sono nomi di giocatori: conserva fino a 250 caratteri di testo semplice.
+                    challenge.reason=m.reason.replace(/[\x00-\x1f<>]/g,'').trim()||'Categoria o parola da approfondire';
+                    verdict.challenge=challenge;verdict.checking=true;verdict.accepted=false;
+                    room.verifying=(room.verifying||0)+1;broadcast(room);const round=room.round;
+                    Promise.resolve().then(()=>verifyDeep(verdict.word,m.category)).then(result=>{
+                        if(room.phase!=='review'||room.round!==round||verdict.challenge!==challenge)return;
+                        challenge.recommendation=typeof result?.accepted==='boolean'?result.accepted:null;
+                        challenge.summary=String(result?.summary||'Ricerca completata. Consultate le fonti e votate.').slice(0,600);
+                        challenge.links=result?.links||[];verdict.sources=result?.sources||[];
+                    }).catch(()=>{challenge.summary='Fonti non raggiungibili. Consultate Google e le altre fonti prima di votare.';}).finally(()=>{
+                        if(room.phase!=='review'||room.round!==round||verdict.challenge!==challenge)return;
+                        verdict.checking=false;room.verifying=Math.max(0,room.verifying-1);broadcast(room);
+                    });return;
+                }
+                if(m.type==='challengeVote'){
+                    if(room.phase!=='review')fail('Votazione non disponibile.');
+                    const target=room.players.find(q=>q.id===m.id);
+                    if(!target||!integer(m.category,0,3)||typeof m.accepted!=='boolean')fail('Voto non valido.');
+                    const verdict=target.verdicts[m.category],challenge=verdict.challenge;
+                    if(!challenge||verdict.checking)fail('Attendi la ricerca approfondita prima di votare.');
+                    if(m.accepted&&(!challenge.allowPoints||challenge.recommendation===false))fail('La risposta non può ricevere punti: controlla il motivo e le fonti.');
+                    challenge.votes[p.id]=m.accepted;broadcast(room);return;
+                }
                 if (m.type === 'verdict') {
                     host(room,p); if (room.phase !== 'review') fail('Revisione non disponibile.');
                     const target = room.players.find(q => q.id === m.id);
                     if (!target || !integer(m.category,0,3) || typeof m.accepted !== 'boolean') fail('Revisione non valida.');
                     const verdict = target.verdicts[m.category];
+                    if(verdict.challenge)fail('Parola contestata: serve il voto di tutti i partecipanti dopo la ricerca.');
                     if(verdict.checking)fail('Verifica online in corso.');
                     if (verdict.status !== 'unknown' && !verdict.corrected && verdict.source!=='hunspell') fail('Questa parola è già verificata nella categoria.');
-                    verdict.accepted = m.accepted; calculate(room); broadcast(room); return;
+                    verdict.accepted = m.accepted;verdict.manualDecision={by:p.name,accepted:m.accepted}; calculate(room); broadcast(room); return;
                 }
                 if (m.type === 'next') {
                     host(room,p); if (room.phase !== 'review') fail('Concludi prima il turno.');
                     if(room.verifying)fail('Attendi le verifiche online prima di confermare i punti.');
+                    updateChallenges(room);
+                    if(room.players.some(q=>(q.verdicts||[]).some(v=>v.challenge?.pendingVotes)))fail('Attendi il voto di tutti sulle parole contestate.');
                     room.players.forEach(q => { q.score += q.points.reduce((a,b) => a+b,0); });
                     if (room.round >= room.config.rounds) { room.phase = 'finished'; broadcast(room); }
                     else startRound(room);

@@ -37,7 +37,7 @@ let state=null, socket=null, retry=null, retryCount=0, endpoint=store.get('serve
 try { session=JSON.parse(store.get('session')); } catch {}
 if(DEFAULT_SERVER.startsWith('wss://') && (endpoint.startsWith('ws://127.0.0.1:') || endpoint.startsWith('ws://localhost:'))){endpoint=DEFAULT_SERVER;store.set('server',endpoint);session=null;store.remove('session')}
 if (!endpoint && ['http:','https:'].includes(location.protocol) && location.hostname!=='appassets.androidplatform.net') endpoint=location.origin.replace(/^http/,'ws');
-const header = () => '<header><div class="brand">NOMI / COSE / CITTÀ<span class="version">ver. 0.16</span></div><div class="badge">'+(state?'STANZA '+esc(state.code):'MULTIPLAYER')+'</div></header>';
+const header = () => '<header><div class="brand">NOMI / COSE / CITTÀ<span class="version">ver. 0.17</span></div><div class="badge">'+(state?'STANZA '+esc(state.code):'MULTIPLAYER')+'</div></header>';
 function toast(message){$('toast').textContent=message; clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('toast').textContent='',4500)}
 function send(message){if(socket?.readyState!==WebSocket.OPEN){toast('Connessione assente. Attendi il ricollegamento.');return false}socket.send(JSON.stringify(message));return true}
 function serverURL(value){
@@ -73,7 +73,7 @@ function home(){
 }
 
 
-function installedAppVersion(){return window.AndroidGame&&typeof AndroidGame.getVersion==='function'?AndroidGame.getVersion():'0.16';}
+function installedAppVersion(){return window.AndroidGame&&typeof AndroidGame.getVersion==='function'?AndroidGame.getVersion():'0.17';}
 function updateDialog(){
  let dialog=$('appUpdateDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='appUpdateDialog';dialog.setAttribute('aria-labelledby','appUpdateTitle');document.body.appendChild(dialog);}return dialog;
 }
@@ -213,7 +213,11 @@ function completionText(p,i,list){
  return p.name+' ha terminato'+(i?' · dopo '+(Math.round(elapsed/100)/10).toLocaleString('it-IT')+' secondi':' · primo');
 }
 function renderReviewGrid(s,isHost){
- return `<div class="eyebrow">TURNO ${s.round} DI ${s.config.rounds} · LETTERA ${s.letter}</div><h1>Tutte le <span>risposte.</span></h1><p>Tempo scaduto. Ora potete confrontare la tabella.</p>${s.completions?.length?`<div class="notice" style="white-space:pre-line">${s.completions.map((p,i)=>esc(completionText(p,i,s.completions))).join('\n')}</div>`:''}<div class="review-board"><table aria-label="Risposte di tutti i partecipanti"><thead><tr>${['Giocatore',...s.categories,'Pt'].map(cat=>`<th scope="col">${esc(cat)}</th>`).join('')}</tr></thead><tbody>${s.players.map(p=>`<tr class="${p.bot?'cpu-row':''}"><th scope="row">${esc(p.name)}${p.id===s.me?'<div class="sub">Tu</div>':''}</th>${s.categories.map((cat,c)=>{const v=p.verdicts[c];return `<td><strong>${esc(v.word||'—')}</strong><small>${v.accepted?'Valida · ':''}${p.points[c]} pt</small>${v.corrected?`<small class="original">Scritto: «${esc(p.answers[c])}»</small><span class="cell-status">${v.accepted?'Corretta · valida':'Correzione rifiutata'}</span>`:''}${v.reason?`<span class="cell-status">${esc(v.reason)}</span>`:''}${v.status==='incomplete'?'<span class="cell-status">Incompleta: meno di 2/3</span>':v.status==='unknown'?(v.checking?'<span class="cell-status">Verifica online…</span>':'<span class="cell-status">Da verificare</span>'):''}${v.accepted?`<button class="small secondary" data-word-info="${p.id}" data-category="${c}">Dettagli</button>`:isHost&&v.status==='unknown'&&!v.checking?`<button class="small secondary" data-verdict="${p.id}" data-category="${c}">Verifica</button>`:''}</td>`}).join('')}<td class="round-total">${p.points.reduce((sum,n)=>sum+n,0)}</td></tr>`).join('')}</tbody></table></div><p class="note">Le correzioni sono visibili sotto la parola riconosciuta. Una risposta vuota vale 0. Le parole troncate sono accettate da 2/3 in su, se riconoscibili; i punti contano soltanto le lettere scritte.</p>${isHost?`<button id="next" class="full" ${s.verifying?'disabled':''}>${s.verifying?'Verifiche online in corso · '+s.verifying:'Conferma punti'} ${s.round===s.config.rounds?'e vedi la classifica':'e prossimo turno'} →</button>`:'<p class="note">In attesa della conferma di chi guida la stanza…</p>'}`;
+ const pending=!!(s.verifying||s.pendingChallenges);
+ return `<div class="eyebrow">TURNO ${s.round} DI ${s.config.rounds} · LETTERA ${s.letter}</div><h1>Tutte le <span>risposte.</span></h1><p>Confrontate le risposte prima di confermare i punti. Chiunque può contestare, anche dopo l’accettazione di chi guida la stanza.</p>${s.completions?.length?'<div class="notice" style="white-space:pre-line">'+s.completions.map((p,i)=>esc(completionText(p,i,s.completions))).join('\n')+'</div>':''}<div class="review-board"><table aria-label="Risposte di tutti i partecipanti"><thead><tr>${['Giocatore',...s.categories,'Pt'].map(cat=>'<th scope="col">'+esc(cat)+'</th>').join('')}</tr></thead><tbody>${s.players.map(p=>'<tr class="'+(p.bot?'cpu-row':'')+'"><th scope="row">'+esc(p.name)+(p.id===s.me?'<div class="sub">Tu</div>':'')+'</th>'+s.categories.map((cat,c)=>{
+ const v=p.verdicts[c],suspended=v.challenge&&(v.checking||v.challenge.pendingVotes);
+ return '<td><strong>'+esc(v.word||'—')+'</strong><small>'+(suspended?'Punti sospesi':(v.accepted?'Valida · ':'')+p.points[c]+' pt')+'</small>'+(v.corrected?'<small class="original">Scritto: «'+esc(p.answers[c])+'»</small><span class="cell-status">'+(v.accepted?'Corretta · valida':'Correzione da verificare')+'</span>':'')+(v.reason?'<span class="cell-status">'+esc(v.reason)+'</span>':'')+(v.challenge?'<span class="cell-status">'+(v.checking?'Ricerca approfondita…':v.challenge.pendingVotes?'In attesa dei voti':'Revisione completata')+'</span>':v.status==='incomplete'?'<span class="cell-status">Incompleta: meno di 2/3</span>':v.status==='unknown'?'<span class="cell-status">'+(v.checking?'Verifica online…':'Da verificare')+'</span>':'')+(v.accepted?'<button class="small secondary" data-word-info="'+p.id+'" data-category="'+c+'">Dettagli</button>':isHost&&v.status==='unknown'&&!v.checking&&!v.challenge?'<button class="small secondary" data-verdict="'+p.id+'" data-category="'+c+'">Verifica</button>':'')+(p.answers[c]?'<button class="small secondary" data-contest="'+p.id+'" data-category="'+c+'" aria-label="'+(v.challenge?'Revisione':'Contesta')+' '+esc(v.word)+' · '+esc(cat)+' · '+esc(p.name)+'">'+(v.challenge?'Revisione':'Contesta')+'</button>':'')+'</td>';
+ }).join('')+'<td class="round-total">'+p.points.reduce((sum,n)=>sum+n,0)+'</td></tr>').join('')}</tbody></table></div><p class="note">Le correzioni non aggiungono lettere ai punti. Per le parole contestate si approfondisce la ricerca, poi votano tutti i partecipanti umani; il solo creatore non può decidere. Contesta prima della conferma finale dei punti.</p>${isHost?'<button id="next" class="full" '+(pending?'disabled':'')+'>'+(s.verifying?'Verifiche online in corso · '+s.verifying:s.pendingChallenges?'In attesa dei voti sulle contestazioni':'Conferma punti '+(s.round===s.config.rounds?'e vedi la classifica':'e prossimo turno')+' →')+'</button>':'<p class="note">In attesa della conferma dei punti…</p>'}`;
 }
 function person(p,rank){return `<div class="person"><div class="avatar">${rank||esc(p.name.slice(0,1).toUpperCase())}</div><div class="info"><strong>${esc(p.name)}</strong>${p.id===state.me?' <span class="sub">(tu)</span>':''}<div class="sub">${p.bot?'Giocatore computer':p.online?'Online':'Disconnesso'}${p.id===state.host?' · Guida la stanza':''}</div></div>${state.phase==='lobby'?(state.me===state.host&&!p.online&&!p.bot?`<button class="small secondary" data-remove="${esc(p.id)}">Libera posto</button>`:''):`<div class="score">${p.score}</div>`}</div>`}
 function render(){
@@ -243,6 +247,8 @@ function render(){
  if($('leave'))$('leave').onclick=window.requestExit;
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>send({type:'remove',id:b.dataset.remove}));
  document.querySelectorAll('[data-word-info]').forEach(b=>b.onclick=()=>openWordInfo(b.dataset.wordInfo,Number(b.dataset.category)));
+ document.querySelectorAll('[data-contest]').forEach(b=>b.onclick=()=>openContest(b.dataset.contest,Number(b.dataset.category)));
+ if($('contestDialog')?.open)renderContestDialog();
  document.querySelectorAll('[data-verdict]').forEach(b=>b.onclick=()=>openWordReview(b.dataset.verdict,Number(b.dataset.category)));
  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
  if($('answers')){
@@ -293,7 +299,7 @@ function exitRoom(notifyServer=true){
  $('connection').textContent='';home();window.scrollTo(0,0);
 }
 
-const dictionaryHosts=['it.wikipedia.org','commons.wikimedia.org','it.wiktionary.org','www.treccani.it','dizionario.internazionale.it','dizionari.repubblica.it','dizionari.corriere.it'];
+const dictionaryHosts=['www.google.com','www.geonames.org','www.wikidata.org','it.wikipedia.org','commons.wikimedia.org','it.wiktionary.org','www.treccani.it','dizionario.internazionale.it','dizionari.repubblica.it','dizionari.corriere.it'];
 function externalLinks(container){
  container.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.stopPropagation();if(window.AndroidGame){e.preventDefault();AndroidGame.openLink(a.href)}});
 }
@@ -306,8 +312,8 @@ function openDictionaries(){
  let dialog=$('dictionariesDialog');
  if(!dialog){
   dialog=document.createElement('dialog');dialog.id='dictionariesDialog';dialog.setAttribute('aria-labelledby','dictionariesTitle');
-  const sources=[['Treccani','https://www.treccani.it/vocabolario/'],['De Mauro','https://dizionario.internazionale.it/'],['Wikizionario','https://it.wiktionary.org/'],['Gabrielli–Hoepli','https://dizionari.repubblica.it/'],['Sabatini Coletti','https://dizionari.corriere.it/']];
-  dialog.innerHTML='<div class="dialog-head"><h2 id="dictionariesTitle">Dizionari e fonti</h2><button class="close-dialog secondary" aria-label="Chiudi dizionari">×</button></div><p><strong>2 lessici locali</strong><br>Hunspell: ortografia italiana.<br>MultiWordNet: significati e oggetti materiali.</p><p><strong>5 dizionari online</strong><br>Confronto delle parole dubbie, quando le voci sono accessibili.</p>'+sources.map(([name,url])=>'<p style="margin:8px 0"><a target="_blank" rel="noopener noreferrer" href="'+url+'" style="color:var(--lime)">'+name+'</a></p>').join('')+'<p>Due dizionari devono confermare la categoria. Una fonte assente non rende una parola sbagliata: i casi incerti restano da verificare.</p><p>Wikipedia fornisce un riscontro aggiuntivo e le schede illustrate.</p>';
+  const sources=[['Treccani','https://www.treccani.it/vocabolario/'],['De Mauro','https://dizionario.internazionale.it/'],['Wikizionario','https://it.wiktionary.org/'],['Gabrielli–Hoepli','https://dizionari.repubblica.it/'],['Sabatini Coletti','https://dizionari.corriere.it/'],['GeoNames · città','https://www.geonames.org/'],['Wikidata · denominazioni italiane','https://www.wikidata.org/'],['Google · ricerca città','https://www.google.com/search?q=citt%C3%A0'],['Google Maps · verifica città','https://www.google.com/maps/']];
+  dialog.innerHTML='<div class="dialog-head"><h2 id="dictionariesTitle">Dizionari e fonti</h2><button class="close-dialog secondary" aria-label="Chiudi dizionari">×</button></div><p><strong>2 lessici locali</strong><br>Hunspell: ortografia italiana.<br>MultiWordNet: significati e oggetti materiali.</p><p><strong>5 dizionari online</strong><br>Confronto delle parole dubbie, quando le voci sono accessibili.</p>'+sources.map(([name,url])=>'<p style="margin:8px 0"><a target="_blank" rel="noopener noreferrer" href="'+url+'" style="color:var(--lime)">'+name+'</a></p>').join('')+'<p>Due dizionari devono confermare la categoria. Una fonte assente non rende una parola sbagliata: i casi incerti restano da verificare.</p><p>Wikipedia fornisce un riscontro aggiuntivo e le schede illustrate.</p><p><strong>Città del mondo</strong><br>Archivio GeoNames, nomi italiani da Wikidata e verifiche puntuali su Google Maps. Google e Maps si aprono per approfondire la ricerca: i loro risultati non vengono dichiarati automaticamente verificati.</p><p>Ogni partecipante può contestare, anche dopo un’accettazione del creatore. La ricerca viene ripetuta; i punti restano sospesi finché tutti i partecipanti umani non hanno votato. Senza consenso unanime la parola vale zero.</p>';
   document.body.appendChild(dialog);dialog.querySelector('button').onclick=()=>dialog.close();externalLinks(dialog);
  }
  dialog.showModal();
@@ -336,6 +342,32 @@ function renderWordInfo(requestId,info){
  body.querySelector('img')?.addEventListener('error',e=>{e.target.hidden=true});
  body.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.stopPropagation();if(window.AndroidGame){e.preventDefault();AndroidGame.openLink(a.href)}});
 }
+
+let contestTarget=null;
+function consultationLinks(word,category){
+ const query=word+' '+['nome di persona','oggetto materiale','città','animale'][category];
+ const links=[['Google','https://www.google.com/search?q='+encodeURIComponent(query)]];
+ if(category===2)links.push(['Google Maps','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(word)]);
+ return '<p class="note">Approfondisci e confronta le fonti:</p>'+links.map(([name,url])=>'<p style="margin:8px 0"><a target="_blank" rel="noopener noreferrer" href="'+url+'">Apri '+name+'</a></p>').join('');
+}
+function openContest(id,category){
+ contestTarget={id,category};let dialog=$('contestDialog');
+ if(!dialog){dialog=document.createElement('dialog');dialog.id='contestDialog';dialog.setAttribute('aria-labelledby','contestTitle');document.body.appendChild(dialog);}
+ renderContestDialog();if(!dialog.open)dialog.showModal();
+}
+function renderContestDialog(){
+ const dialog=$('contestDialog'),target=contestTarget,player=state?.players.find(p=>p.id===target?.id);
+ if(!dialog||!player||state.phase!=='review'){dialog?.close();return;}
+ const category=target.category,v=player.verdicts[category],c=v.challenge,old=$('contestReason')?.value||'',focus=document.activeElement?.id==='contestReason',selection=$('contestReason')?.selectionStart;
+ const voters=state.players.filter(p=>!p.bot&&!p.departed);
+ dialog.innerHTML='<div class="dialog-head"><h2 id="contestTitle">Revisione della risposta</h2><button id="closeContest" class="close-dialog secondary" aria-label="Chiudi revisione">×</button></div><p><strong>'+esc(player.name)+' · '+esc(state.categories[category])+'</strong><br>'+esc(v.word)+(v.corrected?'<br>Scritto: «'+esc(player.answers[category])+'»':'')+'</p>'+(v.manualDecision?'<p class="note">'+esc(v.manualDecision.by)+' aveva '+(v.manualDecision.accepted?'accettato':'rifiutato')+' questa parola. Tutti possono chiedere una revisione.</p>':'')+(c?'<div class="notice" role="status">'+(v.checking?'Punti sospesi · Ricerca approfondita in corso…':c.pendingVotes?'Punti sospesi · Ogni partecipante umano deve votare.':v.accepted?'Parola confermata da tutti.':'Manca il consenso unanime: 0 punti.')+'</div><p class="note">Contestata da '+esc(c.by)+': '+esc(c.reason)+'</p><p>'+esc(c.summary||'Nuova consultazione delle fonti…')+'</p>':'<p>La ricerca viene ripetuta anche se il creatore aveva già accettato. I punti resteranno sospesi fino al voto di tutti.</p>')+sourceEvidence(v.sources)+consultationLinks(v.word,category)+(c?'<div aria-label="Voti dei partecipanti">'+voters.map(p=>'<p class="note">'+esc(p.name)+': '+(Object.hasOwn(c.votes,p.id)?c.votes[p.id]?'accetta':'non accetta':'in attesa')+'</p>').join('')+'</div><div class="dialog-actions"><button id="acceptChallenge" '+(v.checking||!c.allowPoints||c.recommendation===false?'disabled':'')+'>Confermo valida</button><button id="rejectChallenge" class="secondary" '+(v.checking?'disabled':'')+'>Non la accetto</button></div>':'')+(!c||(c.requests[state.me]||0)<2?'<label style="margin-top:16px">Motivo (facoltativo)<textarea id="contestReason" maxlength="250" rows="2" placeholder="Spiega il dubbio sulla parola o sulla categoria" style="display:block;width:100%;margin-top:7px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit">'+esc(old)+'</textarea></label><button id="startContest" class="full secondary" '+(v.checking?'disabled':'')+'>'+(c?'Richiedi un’altra ricerca':'Avvia verifica approfondita')+'</button>':'');
+ $('closeContest').onclick=()=>dialog.close();externalLinks(dialog);
+ if($('startContest'))$('startContest').onclick=()=>send({type:'contest',id:target.id,category,reason:$('contestReason').value});
+ if($('acceptChallenge'))$('acceptChallenge').onclick=()=>send({type:'challengeVote',id:target.id,category,accepted:true});
+ if($('rejectChallenge'))$('rejectChallenge').onclick=()=>send({type:'challengeVote',id:target.id,category,accepted:false});
+ if(focus&&$('contestReason')){$('contestReason').focus();$('contestReason').setSelectionRange(selection,selection);}
+}
+
 function openWordReview(id,category){
  const player=state?.players.find(p=>p.id===id);if(!player||state.phase!=='review')return;
  let dialog=$('wordReviewDialog');

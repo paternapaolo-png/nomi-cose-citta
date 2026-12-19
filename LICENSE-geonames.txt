@@ -1,0 +1,6 @@
+Dati geografici derivati da GeoNames, https://www.geonames.org/ .
+Fonte: https://download.geonames.org/export/dump/cities5000.zip e varianti di nomi GeoNames.
+Licenza Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/
+Modifiche: selezione dei centri abitati; esclusione di quartieri/siti abbandonati; normalizzazione, deduplicazione e unione con nomi italiani.
+Ulteriori denominazioni e identificativi Wikidata: CC0, https://www.wikidata.org/wiki/Wikidata:Licensing .
+I dati sono forniti senza garanzia di completezza o accuratezza.

@@ -91,42 +91,44 @@ test('città del mondo e nomi italiani: Damasco vale sette punti senza dipendere
  const review=await a.wait(phase('review')),me=review.players.find(p=>p.id===review.me);assert.equal(me.verdicts[2].accepted,true);assert.equal(me.verdicts[2].corrected,false);assert.equal(me.points[2],7);assert.ok(me.verdicts[2].sources.some(s=>s.name==='GeoNames'&&s.confirms));
 });
 
-test('ogni partecipante può contestare tutte le categorie; punti sospesi, nessun override del creatore, voto unanime',async t=>{
- const jobs=[];
- const{a,b,game,session}=await joinTwo(t,{roundMs:500,verifyDeep:(word,category)=>new Promise(resolve=>jobs.push({word,category,resolve}))},{bots:0,rounds:1});game.rooms.get(session.code).used=alphabet.filter(l=>l!=='D');
- a.send({type:'start'});await a.wait(phase('playing'));a.send({type:'answers',answers:['Davide','Dado','Damasco','Daino']});await a.wait(m=>m.type==='saved');a.send({type:'complete'});b.send({type:'skipTurn'});
- let review=await a.wait(phase('review'));const id=review.me;
- for(let category=0;category<4;category++){
-  b.send({type:'contest',id,category,reason:'Chiedo una verifica più approfondita'});
-  let state=await a.wait(m=>phase('review')(m)&&m.players.find(p=>p.id===id).verdicts[category].checking);assert.equal(state.players.find(p=>p.id===id).points[category],0);assert.equal(state.pendingChallenges,1);
-  a.send({type:'verdict',id,category,accepted:true});await a.wait(m=>m.type==='error'&&/contestata/.test(m.message));
-  a.send({type:'next'});await a.wait(m=>m.type==='error'&&/verifiche/.test(m.message));
-  const job=jobs.shift();assert.equal(job.category,category);job.resolve({accepted:true,sources:[],summary:'Categoria confermata'});
-  await a.wait(m=>phase('review')(m)&&!m.verifying&&m.pendingChallenges===1);
-  a.send({type:'challengeVote',id,category,accepted:true});state=await a.wait(m=>phase('review')(m)&&m.players.find(p=>p.id===id).verdicts[category].challenge.votes[id]===true);assert.equal(state.players.find(p=>p.id===id).points[category],0);
-  a.send({type:'next'});await a.wait(m=>m.type==='error'&&/voto/.test(m.message));
-  b.send({type:'challengeVote',id,category,accepted:false});state=await a.wait(m=>phase('review')(m)&&m.pendingChallenges===0);assert.equal(state.players.find(p=>p.id===id).points[category],0);
-  b.send({type:'challengeVote',id,category,accepted:true});state=await a.wait(m=>phase('review')(m)&&m.players.find(p=>p.id===id).points[category]>0);
-  assert.equal(state.players.find(p=>p.id===id).points[category],letterPoints(['Davide','Dado','Damasco','Daino'][category]));
+test('maggioranza per 3 giocatori; parità con 2, 4, 6, 8 e 10 decisa da Google',async t=>{
+ for(const count of [2,3,4,6,8,10]){
+  let requests=0;const{client,game}=await setup(t,{verifyDeep:async()=>{requests++;return {accepted:true,summary:'Google conferma'}}});
+  const clients=[];for(let i=0;i<count;i++)clients.push(await client());
+  const a=clients[0];create(a,{humans:count,bots:0,rounds:1});const session=await a.wait(m=>m.type==='session');await a.wait(phase('lobby'));
+  for(let i=1;i<count;i++){clients[i].send({type:'join',name:'Persona '+i,code:session.code});await clients[i].wait(phase('lobby'));}
+  game.rooms.get(session.code).used=alphabet.filter(l=>l!=='D');a.send({type:'start'});const playing=await a.wait(phase('playing'));
+  a.send({type:'answers',answers:['Drazopo','Dado','Damasco','Daino']});await a.wait(m=>m.type==='saved');a.send({type:'complete'});
+  for(let i=1;i<count;i++)clients[i].send({type:'skipTurn'});
+  const review=await a.wait(phase('review')),id=review.me;
+  clients[1].send({type:'contest',id,category:0,reason:'Nome dubbio'});await a.wait(m=>phase('review')(m)&&m.pendingChallenges===1);
+  a.send({type:'verdict',id,category:0,accepted:true});await a.wait(m=>m.type==='error'&&/contestata/.test(m.message));
+  assert.equal(requests,0);
+  for(let i=0;i<count;i++)clients[i].send({type:'challengeVote',id,category:0,accepted:count===3?i<2:i<count/2});
+  const decided=await a.wait(m=>phase('review')(m)&&m.players.find(p=>p.id===id).points[0]===7);
+  const c=decided.players.find(p=>p.id===id).verdicts[0].challenge;
+  assert.equal(c.mode,count===3?'majority':'automatic');assert.equal(requests,count===3?0:1);assert.equal(decided.pendingChallenges,0);
  }
- a.send({type:'next'});const finished=await a.wait(phase('finished'));assert.equal(finished.players.find(p=>p.id===id).score,22);
+});
+
+test('una parità non risolta da Google rimane dubbia; cambiando voto decide la maggioranza',async t=>{
+ const{a,b,game,session}=await joinTwo(t,{verifyDeep:async()=>({accepted:null,summary:'Nessun riscontro conclusivo'})},{bots:0,rounds:1});game.rooms.get(session.code).used=alphabet.filter(l=>l!=='D');
+ a.send({type:'start'});await a.wait(phase('playing'));a.send({type:'answers',answers:['Drazopo','Dado','Damasco','Daino']});await a.wait(m=>m.type==='saved');a.send({type:'complete'});b.send({type:'skipTurn'});
+ const review=await a.wait(phase('review')),id=review.me;b.send({type:'contest',id,category:0,reason:''});await a.wait(m=>phase('review')(m)&&m.pendingChallenges===1);
+ a.send({type:'challengeVote',id,category:0,accepted:true});b.send({type:'challengeVote',id,category:0,accepted:false});
+ const tied=await a.wait(m=>phase('review')(m)&&!m.verifying&&m.players.find(p=>p.id===id).verdicts[0].challenge?.mode==='tie');assert.equal(tied.pendingChallenges,1);
+ a.send({type:'next'});await a.wait(m=>m.type==='error');b.send({type:'challengeVote',id,category:0,accepted:true});await a.wait(m=>phase('review')(m)&&m.pendingChallenges===0&&m.players.find(p=>p.id===id).points[0]===7);
 });
 
 test('una parola accettata manualmente dal creatore resta contestabile e il dissenso impedisce i punti',async t=>{
- const{a,b,game,session}=await joinTwo(t,{roundMs:500,verifyDeep:async()=>({accepted:null,sources:[],summary:'Riscontri non conclusivi'})},{bots:0,rounds:1});game.rooms.get(session.code).used=alphabet.filter(l=>l!=='D');
+ const{a,b,game,session}=await joinTwo(t,{roundMs:500,verifyDeep:async()=>({accepted:false,sources:[],summary:'Google non conferma il nome'})},{bots:0,rounds:1});game.rooms.get(session.code).used=alphabet.filter(l=>l!=='D');
  a.send({type:'start'});await a.wait(phase('playing'));a.send({type:'answers',answers:['Drazopo','Dado','Damasco','Daino']});await a.wait(m=>m.type==='saved');a.send({type:'complete'});b.send({type:'skipTurn'});const review=await a.wait(phase('review')),id=review.me;
  a.send({type:'verdict',id,category:0,accepted:true});await a.wait(m=>phase('review')(m)&&m.players.find(p=>p.id===id).points[0]===7);
  b.send({type:'contest',id,category:0,reason:'Non sono convinta che sia un nome'});await a.wait(m=>phase('review')(m)&&m.players.find(p=>p.id===id).verdicts[0].challenge&&!m.verifying);
- a.send({type:'challengeVote',id,category:0,accepted:true});b.send({type:'challengeVote',id,category:0,accepted:false});const disputed=await a.wait(m=>phase('review')(m)&&m.pendingChallenges===0&&m.players.find(p=>p.id===id).verdicts[0].challenge);assert.equal(disputed.players.find(p=>p.id===id).points[0],0);
+ a.send({type:'challengeVote',id,category:0,accepted:true});b.send({type:'challengeVote',id,category:0,accepted:false});const disputed=await a.wait(m=>phase('review')(m)&&m.pendingChallenges===0&&!m.verifying&&m.players.find(p=>p.id===id).verdicts[0].challenge?.mode==='automatic');assert.equal(disputed.players.find(p=>p.id===id).points[0],0);
  a.send({type:'next'});await a.wait(phase('finished'));
 });
 
-test('la ricerca delle contestazioni è nuova, distingue Google/Maps dai riscontri e mantiene escluse le unità',async()=>{
- let requests=0;const offline=async()=>{requests++;return {ok:false}};
- const city=await verifyContestedWord('Damasco',2,offline);assert.equal(city.accepted,true);assert.ok(city.sources.some(s=>s.name==='GeoNames'));assert.ok(city.links.some(s=>s.name==='Google Maps'));assert.ok(!city.sources.some(s=>s.name==='Google Maps'));
- await verifyContestedWord('Damasco',2,offline);assert.ok(requests>=12);
- const unit=await verifyContestedWord('Nanometro',1,offline);assert.equal(unit.accepted,false);assert.match(unit.summary,/Unità/);assert.equal(researchLinks('Norberto',0).length,1);
-});
 test('CPU termina prima, Paolo dopo: entrambi annunciati e timer interrotto immediatamente',async t=>{
  const{client}=await setup(t,{roundMs:30000,botDelayMs:5,timerStartDelayMs:5,revealDelayMs:50});const a=await client();create(a,{humans:1,bots:1,rounds:1,difficulty:'hard'});await a.wait(phase('lobby'));a.send({type:'start'});
  const first=await a.wait(m=>phase('playing')(m)&&m.deadline>0);assert.ok(first.completions[0].bot);a.send({type:'answers',answers:wordsFor(first.letter)});await a.wait(m=>m.type==='saved');const sent=Date.now();a.send({type:'complete'});
@@ -164,4 +166,11 @@ test('le verifiche online aggiornano i punti senza anticipare le risposte e bloc
  const checked=await a.wait(m=>phase('review')(m)&&m.verifying===0);const me=checked.players.find(p=>p.id===checked.me);
  assert.equal(me.verdicts[0].source,'online');assert.equal(me.points[0],letterPoints(words[0]));
  a.send({type:'next'});await a.wait(phase('finished'));
+});
+
+test('Google verifica anche le parole del catalogo CPU e può rifiutarle o lasciarle dubbie',async t=>{
+ const calls=[];const{a,b,game,session}=await joinTwo(t,{verifyOnline:async(word,category)=>{calls.push([word,category]);return {accepted:category===1?false:category===2?null:true,word,sources:[],summary:'Riscontro Google'}}},{bots:0,rounds:1});game.rooms.get(session.code).used=alphabet.filter(l=>l!=='D');
+ a.send({type:'start'});await a.wait(phase('playing'));a.send({type:'answers',answers:['Davide','Dado','Damasco','Daino']});await a.wait(m=>m.type==='saved');a.send({type:'complete'});b.send({type:'skipTurn'});
+ const result=await a.wait(m=>phase('review')(m)&&m.verifying===0),me=result.players.find(p=>p.id===result.me);assert.deepEqual(me.points,[6,0,0,5]);assert.deepEqual(calls.map(c=>c[0]),['Davide','Dado','Damasco','Daino']);assert.equal(me.verdicts[2].status,'unknown');
+ b.send({type:'contest',id:me.id,category:0,reason:''});await b.wait(m=>m.type==='error'&&/dubbie/.test(m.message));
 });

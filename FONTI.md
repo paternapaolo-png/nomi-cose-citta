@@ -31,3 +31,11 @@ Ogni partecipante può contestare anche una risposta accettata da chi guida la s
 ## Contestazioni 0.18
 
 Solo risposte rimaste dubbie. Votano i partecipanti umani presenti: maggioranza assoluta del loro numero. In caso di voto completo in parità decide una nuova ricerca Google, Maps per le città. Una parità non risolta resta sospesa e non equivale a rifiuto. Nessuna chiave API è inclusa nei sorgenti o nell’APK.
+
+## Verifiche gratuite definitive 0.18
+
+Città: dati OpenStreetMap tramite Nominatim, © OpenStreetMap contributors, ODbL: https://www.openstreetmap.org/copyright . Politica: https://operations.osmfoundation.org/policies/nominatim/ . Una coda unica sul server limita le richieste a meno di una al secondo; risultati riutilizzati dalla cache, nessuna richiesta durante la scrittura, nessuna ricerca sistematica di elenchi. Endpoint configurabile con NOMINATIM_URL e sospensione con OSM_ENABLED=false senza aggiornare l’APK. La cache iniziale osm-cache.json contiene soltanto i tre riscontri reali Damasco, Verona e Milano del collaudo; non è un’estrazione massiva.
+
+Nomi, Cose e Animali: descrizioni e rimandi di Wikipedia (CC BY-SA, pagina e attribuzione nella risposta) e Wikidata (CC0, link alla voce). I rimandi esatti e i sinonimi documentati sono ammessi; assenza di riscontro non significa rifiuto. Il catalogo interno fornisce proposte ortografiche, non la prova della categoria. Nessun dizionario editoriale viene interrogato.
+
+Google e Google Maps: esclusivamente collegamenti per consultazione manuale. Nessuna chiamata a Gemini, Maps Places o altre API Google a consumo. La chiave Google eventualmente presente sul server non viene utilizzata. Non occorre configurare fatturazione.

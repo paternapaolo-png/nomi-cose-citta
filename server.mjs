@@ -83,14 +83,14 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
         const challenge=verdict.challenge,round=room.round;
         verdict.checking=true;challenge.mode='researching';room.verifying=(room.verifying||0)+1;
         let timer;
-        const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve({accepted:null,summary:'Google non ha risolto la parità. Potete rivedere i voti o riprovare la ricerca.'}),9000);timer.unref();});
+        const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve({accepted:null,summary:'Le fonti gratuite non hanno risolto la parità. Potete rivedere i voti o riprovare la ricerca.'}),9000);timer.unref();});
         Promise.race([Promise.resolve().then(()=>verifyDeep(verdict.word,category)),timeout]).then(result=>{
             if(room.phase!=='review'||room.round!==round||verdict.challenge!==challenge)return;
             challenge.recommendation=typeof result?.accepted==='boolean'?result.accepted:null;
-            challenge.summary=String(result?.summary||'Google non ha risolto la parità.').slice(0,600);
+            challenge.summary=String(result?.summary||'Le fonti gratuite non hanno risolto la parità.').slice(0,600);
             challenge.links=result?.links||[];verdict.sources=result?.sources||[];verdict.searchSuggestions=result?.searchSuggestions||'';
             if(result?.accepted===true&&result.word){verdict.word=result.word;verdict.corrected=!!result.corrected;}
-        }).catch(()=>{challenge.summary='Google non è raggiungibile. La parità rimane da risolvere.';}).finally(()=>{
+        }).catch(()=>{challenge.summary='Le fonti gratuite non sono raggiungibili. La parità rimane da risolvere.';}).finally(()=>{
             clearTimeout(timer);
             if(room.phase!=='review'||room.round!==round||verdict.challenge!==challenge)return;
             verdict.checking=false;room.verifying=Math.max(0,room.verifying-1);broadcast(room);
@@ -119,7 +119,7 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
         for (const p of room.players) p.verdicts = categories.map((_, c) => {
             const word = normalize(p.answers[c]);
             // In produzione il catalogo della CPU non decide più la validità.
-            if(verifyOnline){const eligible=word.startsWith(room.letter)&&word.replace(/[^A-Z]/g,'').length>=2&&/^[A-Z '\-]+$/.test(word);return {eligible,accepted:false,status:eligible?'unknown':'invalid',word:p.answers[c],corrected:false,source:'google'};}
+            if(verifyOnline){const eligible=word.startsWith(room.letter)&&word.replace(/[^A-Z]/g,'').length>=2&&/^[A-Z '\-]+$/.test(word);return {eligible,accepted:false,status:eligible?'unknown':'invalid',word:p.answers[c],corrected:false,source:'open-sources'};}
             const reason = c===1 ? objectRejection(word) : null;
             const match = interpret(room.letter, c, word);
             const incomplete = !match && incompletePrefix(room.letter,c,word);
@@ -265,7 +265,7 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
                     if (!target || !integer(m.category,0,3) || typeof m.requestId !== 'string' || m.requestId.length > 60) fail('Richiesta non valida.');
                     if (ws.infoPending) { send(ws,{type:'wordInfo',requestId:m.requestId,info:{available:false}}); return; }
                     ws.infoPending = true;
-                    try { const info = await wordInfo(target.verdicts[m.category]?.word); send(ws,{type:'wordInfo',requestId:m.requestId,info}); }
+                    try { const info = await wordInfo(target.verdicts[m.category]?.word,fetch,{sources:target.verdicts[m.category]?.sources||[]}); send(ws,{type:'wordInfo',requestId:m.requestId,info}); }
                     finally { ws.infoPending = false; }
                     return;
                 }
@@ -334,7 +334,7 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
                     if(!target||!integer(m.category,0,3)||typeof m.accepted!=='boolean')fail('Voto non valido.');
                     const verdict=target.verdicts[m.category],challenge=verdict.challenge;
                     if(!challenge||verdict.checking)fail('Attendi la ricerca approfondita prima di votare.');
-                    if(verdict.checking)fail('Attendi il risultato Google.');
+                    if(verdict.checking)fail('Attendi il risultato della verifica.');
                     if(m.accepted&&!challenge.allowPoints)fail('La risposta non può ricevere punti: controlla il motivo e le fonti.');
                     challenge.votes[p.id]=m.accepted;broadcast(room);return;
                 }
@@ -343,7 +343,7 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
                     const target = room.players.find(q => q.id === m.id);
                     if (!target || !integer(m.category,0,3) || typeof m.accepted !== 'boolean') fail('Revisione non valida.');
                     const verdict = target.verdicts[m.category];
-                    if(verdict.challenge)fail('Parola contestata: decide la maggioranza; in parità decide Google.');
+                    if(verdict.challenge)fail('Parola contestata: decide la maggioranza; in parità decide la verifica automatica gratuita.');
                     if(verdict.checking)fail('Verifica online in corso.');
                     if (verdict.status !== 'unknown' && !verdict.corrected && verdict.source!=='hunspell') fail('Questa parola è già verificata nella categoria.');
                     verdict.accepted = m.accepted;verdict.manualDecision={by:p.name,accepted:m.accepted}; calculate(room); broadcast(room); return;
@@ -352,7 +352,7 @@ export function createGameServer({ roundMs, botDelayMs, timerStartDelayMs = 1500
                     host(room,p); if (room.phase !== 'review') fail('Concludi prima il turno.');
                     if(room.verifying)fail('Attendi le verifiche online prima di confermare i punti.');
                     updateChallenges(room);
-                    if(room.players.some(q=>(q.verdicts||[]).some(v=>v.challenge?.pendingVotes)))fail('Attendi la maggioranza o il verdetto Google sulle parità.');
+                    if(room.players.some(q=>(q.verdicts||[]).some(v=>v.challenge?.pendingVotes)))fail('Attendi la maggioranza o il verdetto automatico sulle parità.');
                     room.players.forEach(q => { q.score += q.points.reduce((a,b) => a+b,0); });
                     if (room.round >= room.config.rounds) { room.phase = 'finished'; broadcast(room); }
                     else startRound(room);

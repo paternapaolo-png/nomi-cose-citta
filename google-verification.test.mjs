@@ -1,40 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGoogleVerifier,recognizable} from './online-verification.mjs';
-function fixture(word,category,accepted=true,{citations=true,called=true}={}){
- return {candidates:[{content:{parts:[{text:'VERDETTO: '+JSON.stringify({accepted,word,explanation:accepted?'Categoria confermata':'Categoria non confermata'})}]},groundingMetadata:called?{groundingChunks:citations?[{[category===2?'maps':'web']:{uri:category===2?'https://www.google.com/maps?cid=1':'https://example.org/fonte',title:'Fonte verificata'}}]:[]}:undefined}]};
-}
-test('strumento corretto per le quattro categorie, credenziale solo in header server',async()=>{
- for(const c of [0,1,2,3]){
-  let body;const verify=createGoogleVerifier({apiKey:'test-only',fetcher:async(url,options)=>{assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');assert.equal(options.headers['x-goog-api-key'],'test-only');body=JSON.parse(options.body);return {ok:true,json:async()=>fixture(['Norberto','Metro','Damasco','Tasso'][c],c)}}});
-  const result=await verify(['Norberto','Metro','Damasco','Tasso'][c],c);assert.equal(result.accepted,true);assert.ok(body.tools[0][c===2?'google_maps':'google_search']);assert.equal(body.generationConfig.maxOutputTokens,768);assert.equal(JSON.stringify(result).includes('test-only'),false);
- }
+import {assessCity,createCityVerifier} from './osm-verification.mjs';
+import {createOpenWordVerifier,assessDescription} from './open-verification.mjs';
+import {recognizable,points} from './word-tools.mjs';
+import {verificationStatus} from './online-verification.mjs';
+import {wordInfo} from './word-info.mjs';
+const city=(name,extra={})=>({name,category:'place',type:'city',addresstype:'city',osm_type:'node',osm_id:123,namedetails:{name},...extra});
+test('OSM accetta nomi esatti e italiani di centri abitati, non negozi o strade omonime',()=>{
+ assert.equal(assessCity('Damasco',[city('دمشق',{namedetails:{'name:it':'Damasco'}})]).accepted,true);
+ for(const row of [city('Verona',{category:'amenity',type:'restaurant'}),city('Verona',{category:'highway',type:'road'}),city('Verina')])assert.equal(assessCity('Verona',[row]).accepted,null);
+ assert.equal(assessCity('Verona',[]).accepted,null);
 });
-test('risposte senza citazioni o senza ricerca reale non assegnano punti',async()=>{
- for(const options of [{citations:false},{called:false}]){
-  const verify=createGoogleVerifier({apiKey:'test-only',fetcher:async()=>({ok:true,json:async()=>fixture('Metro',1,true,options)})});assert.equal((await verify('Metro',1)).accepted,null);
- }
+test('OSM usa una coda globale al verificatore, intervallo minimo e cache anche nelle revisioni',async()=>{
+ const starts=[];const verify=createCityVerifier({fetcher:async(url,options)=>{starts.push(Date.now());assert.match(options.headers['User-Agent'],/NomiCoseCitta/);const q=new URL(url).searchParams;assert.equal(q.get('q'),null);return {ok:true,json:async()=>[city(q.get('city'))]}}});
+ await Promise.all([verify('Damasco'),verify('Verona')]);assert.ok(starts[1]-starts[0]>=1000);await verify('Damasco',{fresh:true});assert.equal(starts.length,2);
 });
-test('correzioni riconoscibili, soglia 2/3 e lettere originali',async()=>{
- for(const [original,corrected,valid] of [['Mila','Milano',true],['Mil','Milano',false],['Luigini','Luigino',true],['Verona','Verina',true],['Palla','Pattumiera',false],['Iva','Iva',true]])assert.equal(recognizable(original,corrected),valid);
- const verify=createGoogleVerifier({apiKey:'test-only',fetcher:async()=>({ok:true,json:async()=>fixture('Milano',2)})});
- assert.equal((await verify('Mila',2)).word,'Milano');assert.equal((await verify('Mila',2)).corrected,true);assert.equal((await verify('Mil',2)).accepted,null);
+test('OSM: Mila diventa Milano, Mil non è corretto in Milano; punti sulle lettere scritte',async()=>{
+ const verify=createCityVerifier({intervalMs:0,fetcher:async()=>({ok:true,json:async()=>[city('Milano')]})});
+ const result=await verify('Mila');assert.equal(result.accepted,true);assert.equal(result.word,'Milano');assert.equal(result.corrected,true);assert.equal(points('Mila'),4);assert.equal((await verify('Mil')).accepted,null);
+ assert.equal(recognizable('Mila','Milano'),true);assert.equal(recognizable('Mil','Milano'),false);
 });
-test('chiave assente, errore di rete o quota: dubbio, mai rifiuto automatico',async()=>{
- const missing=createGoogleVerifier({apiKey:'',fetcher:()=>{throw Error('Non deve essere chiamato')}});assert.equal((await missing('Tasso',3)).configurationRequired,true);
- for(const fetcher of [async()=>({ok:false}),async()=>{throw Error('rete')},async()=>({ok:true,json:async()=>({})})])assert.equal((await createGoogleVerifier({apiKey:'test-only',fetcher})('Tasso',3)).accepted,null);
+test('fonte assente e rete interrotta lasciano un dubbio, non un rifiuto inventato',async()=>{
+ const verify=createCityVerifier({fetcher:async()=>{throw Error('offline')}});assert.equal((await verify('Verona')).accepted,null);
+ const words=createOpenWordVerifier({fetcher:async()=>{throw Error('offline')}});assert.equal((await words('Norberto',0)).accepted,null);
 });
-test('contestazione richiede riscontri nuovi, Google può rifiutare unità di misura',async()=>{
- let requests=0;const verify=createGoogleVerifier({apiKey:'test-only',fetcher:async()=>{requests++;return {ok:true,json:async()=>fixture('Nanometro',1,false)}}});
- assert.equal((await verify('Nanometro',1)).accepted,false);await verify('Nanometro',1,{fresh:true});assert.equal(requests,2);
+test('Wikipedia e Wikidata riconoscono prenomi, strumenti e animali anche con descrizione inglese',()=>{
+ for(const[c,desc]of [[0,'prenome maschile'],[0,'nome proprio maschile italiano'],[1,'tool used to measure distances'],[1,'contenitore per i rifiuti'],[3,'specie di pipistrello']])assert.equal(assessDescription(c,desc),true);
+ assert.equal(assessDescription(1,'oggetto matematico'),false);assert.equal(assessDescription(1,'unità di misura della lunghezza'),false);
 });
-
-test('modalità gratuita: nessun modello a pagamento o fallback e massimo 450 richieste al giorno',async()=>{
- let calls=0;const fetcher=async()=>{calls++;return {ok:true,json:async()=>fixture('Tasso',3)}};
- const paid=createGoogleVerifier({apiKey:'test-only',model:'gemini-helium',fetcher});assert.equal((await paid('Tasso',3)).accepted,null);assert.equal(calls,0);
- const free=createGoogleVerifier({apiKey:'test-only',fetcher});for(let i=0;i<450;i++)await free('Tasso',3,{fresh:true});assert.equal(calls,450);assert.equal((await free('Tasso',3,{fresh:true})).accepted,null);assert.equal(calls,450);
+test('Luigini corretto in Luigino richiede un riscontro sul nome, non solo il catalogo interno',async()=>{
+ const verify=createOpenWordVerifier({fetcher:async(url)=>({ok:true,json:async()=>url.includes('wbsearchentities')?{search:[{id:'Q123',label:'Luigino',description:'prenome maschile'}]}:{type:'disambiguation'}})});
+ const r=await verify('Luigini',0);assert.equal(r.word,'Luigino');assert.equal(r.accepted,true);assert.equal(r.corrected,true);assert.equal(points('Luigini'),7);assert.equal(r.sources.find(s=>s.confirms).name,'Wikidata');
 });
-test('quota Google esaurita: pausa delle chiamate e risposta dubbia senza punti inventati',async()=>{
- let calls=0;const verify=createGoogleVerifier({apiKey:'test-only',fetcher:async()=>{calls++;return {ok:false,status:429}}});
- const result=await verify('Tasso',3);assert.equal(result.accepted,null);assert.match(result.summary,/gratuita/);await verify('Metro',1);assert.equal(calls,1);
+test('Nanometro è escluso da Cose; Metro può avere un significato fisico',async()=>{
+ const verify=createOpenWordVerifier({fetcher:async(url)=>({ok:true,json:async()=>url.includes('wbsearchentities')?{search:[{id:'Q104555',label:'Metro',description:'tool used to measure distances'}]}:{type:'disambiguation'}})});
+ assert.equal((await verify('Nanometro',1)).accepted,false);assert.equal((await verify('Metro',1)).accepted,true);
 });
+test('il fumetto usa la pagina del significato verificato, evitando Metro come unità',async()=>{
+ const urls=[];const r=await wordInfo('Metro',async url=>{urls.push(url);return {ok:true,json:async()=>url.includes('wbgetentities')?{entities:{Q104555:{sitelinks:{itwiki:{title:'Righello'}}}}}:{type:'standard',title:'Righello',extract:'Strumento per misurare e tracciare linee.',content_urls:{desktop:{page:'https://it.wikipedia.org/wiki/Righello'}}}}},{sources:[{name:'Wikidata',confirms:true,url:'https://www.wikidata.org/wiki/Q104555',description:'tool used to measure distances'}]});
+ assert.equal(r.available,true);assert.equal(r.title,'Righello');assert.ok(urls[1].endsWith('/Righello'));
+});
+test('nessuna API Google a consumo viene dichiarata attiva',()=>{const s=verificationStatus();assert.equal(s.freeOnly,true);assert.equal(s.googleAutomatic,false);assert.equal(s.cities,'OpenStreetMap');assert.equal(s.words,'Wikipedia e Wikidata')});
